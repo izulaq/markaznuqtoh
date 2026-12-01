@@ -97,7 +97,7 @@
         }
 
         .access-skeleton-bar-dark {
-            background: linear-gradient(90deg, rgba(255,255,255,.2) 25%, rgba(255,255,255,.5) 50%, rgba(255,255,255,.2) 75%);
+            background: linear-gradient(90deg, rgba(255, 255, 255, .2) 25%, rgba(255, 255, 255, .5) 50%, rgba(255, 255, 255, .2) 75%);
             background-size: 200% 100%;
             animation: access-skeleton-shimmer 1.4s ease infinite;
         }
@@ -107,14 +107,16 @@
             width: 5rem;
             height: 0.75rem;
             border-radius: 9999px;
-            background: linear-gradient(90deg, rgba(255,255,255,.25) 25%, rgba(255,255,255,.65) 50%, rgba(255,255,255,.25) 75%);
+            background: linear-gradient(90deg, rgba(255, 255, 255, .25) 25%, rgba(255, 255, 255, .65) 50%, rgba(255, 255, 255, .25) 75%);
             background-size: 200% 100%;
             animation: access-skeleton-shimmer 1.4s ease infinite;
             vertical-align: middle;
         }
 
         @keyframes access-skeleton-shimmer {
-            to { background-position: -200% 0; }
+            to {
+                background-position: -200% 0;
+            }
         }
 
         @media (max-width: 767px) {
@@ -128,6 +130,7 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .access-skeleton-bar,
             .access-skeleton-bar-dark,
             .button-loading-skeleton {
@@ -409,7 +412,8 @@
     </div>
 
     <!-- Top Navigation -->
-    <nav class="learning-top-nav bg-primary text-white px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-2 shadow-md">
+    <nav
+        class="learning-top-nav bg-primary text-white px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-2 shadow-md">
         <a href="index.html" class="flex items-center gap-2 font-bold text-xs sm:text-sm hover:opacity-90">
             <i class="fas fa-arrow-left"></i> Kembali ke Katalog Materi
         </a>
@@ -456,7 +460,8 @@
                     </div>
                     <h2 id="current-module-title" class="text-base sm:text-lg font-bold text-primary truncate mt-0.5">
                         <span class="access-skeleton-bar inline-block h-4 w-40 max-w-full rounded align-middle"
-                            aria-label="Memuat judul sesi"></span></h2>
+                            aria-label="Memuat judul sesi"></span>
+                    </h2>
                 </div>
                 <div class="bg-primary/10 text-primary px-3 py-1 rounded-lg text-xs font-bold shrink-0"
                     id="current-module-badge">
@@ -579,10 +584,12 @@
                     aria-controls="video-quality-help-guide"
                     class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold text-emerald-950 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-primary/40">
                     <span>🛠️ Video buram? Panduan membuat video lebih jernih</span>
-                    <span id="video-quality-help-toggle-label" class="shrink-0 text-xs font-semibold text-emerald-800">Sembunyikan</span>
+                    <span id="video-quality-help-toggle-label"
+                        class="shrink-0 text-xs font-semibold text-emerald-800">Sembunyikan</span>
                 </button>
                 <div id="video-quality-help-guide" class="space-y-4 border-t border-emerald-200 bg-white p-4">
-                    <p class="text-sm text-gray-700">Pasang ekstensi Auto HD + FPS agar browser mencoba memilih kualitas video yang lebih tinggi.</p>
+                    <p class="text-sm text-gray-700">Pasang ekstensi Auto HD + FPS agar browser mencoba memilih kualitas
+                        video yang lebih tinggi.</p>
 
                     <div class="rounded-lg border border-blue-100 bg-blue-50/70 p-3">
                         <h3 class="font-bold text-blue-950">Laptop / PC</h3>
@@ -606,7 +613,8 @@
                             <i class="fas fa-external-link-alt" aria-hidden="true"></i>
                             Buka Nuqthah di Lemur Browser
                         </a>
-                        <p id="lemur-open-help" class="mt-2 text-xs text-gray-600">Android: Lemur terbuka langsung, atau Play Store jika belum terpasang. iPhone/iPad: tombol membuka App Store.</p>
+                        <p id="lemur-open-help" class="mt-2 text-xs text-gray-600">Android: Lemur terbuka langsung, atau
+                            Play Store jika belum terpasang. iPhone/iPad: tombol membuka App Store.</p>
                     </div>
 
                     <a href="https://chromewebstore.google.com/detail/youtube-auto-hd-+-fps/fcphghnknhkimeagdglkljinmpbagone"
@@ -616,8 +624,10 @@
                         Buka ekstensi Auto HD + FPS
                     </a>
 
-                    <p class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                        Ekstensi tidak menjamin kualitas HD di semua video. Periksa nama penerbit dan izin sebelum memasang.
+                    <p
+                        class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                        Ekstensi tidak menjamin kualitas HD di semua video. Periksa nama penerbit dan izin sebelum
+                        memasang.
                     </p>
                 </div>
             </section>
@@ -635,7 +645,8 @@
                     </div>
                     <h1 id="course-title" class="text-2xl font-bold text-gray-900 mt-2">
                         <span class="access-skeleton-bar inline-block h-6 w-56 max-w-full rounded align-middle"
-                            aria-label="Memuat judul materi"></span></h1>
+                            aria-label="Memuat judul materi"></span>
+                    </h1>
                 </div>
 
                 <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
@@ -876,7 +887,8 @@
 
             <div id="otp-step-verify" class="space-y-4 hidden">
                 <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
-                    Kode OTP 6 digit telah dikirimkan ke <strong id="otp-target-email-label">-</strong>. Kode berlaku selama 60 detik.
+                    Kode OTP 6 digit telah dikirimkan ke <strong id="otp-target-email-label">-</strong>. Kode berlaku
+                    selama 60 detik.
                 </div>
                 <div>
                     <label
@@ -959,9 +971,17 @@
                     <div id="pq-progress" class="bg-primary h-full transition-all duration-300" style="width:0%"></div>
                 </div>
                 <div
-                    class="flex justify-between items-center text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">
+                    class="flex flex-wrap justify-between items-center gap-2 text-[10px] sm:text-xs font-bold text-gray-400 uppercase tracking-wider mt-2">
                     <span id="pq-counter">Soal 1 dari 1</span>
-                    <span id="pq-score" class="text-accent">Skor: 0</span>
+                    <div class="flex items-center gap-2">
+                        <span id="pq-score" class="text-accent">Skor: 0</span>
+                        <button type="button"
+                            onclick="requestPracticeReset(activePracticeCourseId, activePracticeCourseTitle, 'modal')"
+                            class="rounded-lg bg-red-50 px-2 py-1 text-[10px] font-bold normal-case text-red-700 hover:bg-red-100 transition"
+                            aria-label="Reset latihan soal">
+                            <i class="fas fa-rotate-left mr-1"></i>Reset
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -1010,7 +1030,7 @@
                         class="flex-1 bg-gray-100 text-gray-700 font-bold py-3.5 rounded-xl hover:bg-gray-200 transition text-sm">
                         Tutup
                     </button>
-                    <button onclick="restartPracticeQuiz()"
+                    <button onclick="requestPracticeReset(activePracticeCourseId, activePracticeCourseTitle, 'modal')"
                         class="flex-1 bg-primary text-white font-bold py-3.5 rounded-xl hover:bg-opacity-90 transition text-sm shadow-md">
                         Ulangi Latihan
                     </button>
@@ -1019,7 +1039,8 @@
 
             <div id="pq-session-modal"
                 class="fixed inset-0 z-[1000000] hidden items-center justify-center bg-black/60 p-4">
-                <div class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-5 text-center shadow-2xl sm:p-6">
+                <div
+                    class="w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white p-5 text-center shadow-2xl sm:p-6">
                     <div
                         class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 text-2xl">
                         <i class="fas fa-check"></i>
@@ -1038,6 +1059,37 @@
                         </button>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="practice-reset-modal" class="fixed inset-0 z-[1000002] hidden items-center justify-center bg-black/60 p-4">
+        <div class="modal-fade w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+            <div class="mb-4 flex items-start gap-3">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <i class="fas fa-rotate-left"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-lg font-bold text-primary">Reset Latihan Soal?</h2>
+                    <p class="mt-1 text-sm text-gray-600">Materi: <span id="practice-reset-course-title"
+                            class="font-bold text-gray-800"></span></p>
+                </div>
+            </div>
+            <p class="mb-4 text-sm leading-relaxed text-gray-600">
+                Progres sesi, skor sementara, dan daftar soal salah untuk materi ini akan dihapus.
+            </p>
+            <label id="practice-reset-history-option"
+                class="mb-5 hidden items-start gap-2.5 rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                <input id="practice-reset-include-history" type="checkbox"
+                    class="mt-0.5 rounded border-amber-300 text-primary focus:ring-primary">
+                <span>Hapus juga riwayat nilai materi ini dari Evaluasi Pemahaman di Dashboard</span>
+            </label>
+            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" onclick="closePracticeResetModal()"
+                    class="rounded-xl bg-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-200">Batal</button>
+                <button type="button" onclick="confirmPracticeReset()"
+                    class="rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-red-700">Ya,
+                    Reset Latihan</button>
             </div>
         </div>
     </div>
@@ -1108,6 +1160,7 @@
         let pqReviewIndex = 0;
         let pqPendingSessionResult = null;
         let pqSelected = null;
+        let pendingPracticeReset = null;
 
         let playerSyncInterval = null;
         let controlsHideTimeout = null;
@@ -2688,6 +2741,62 @@
             }
         }
 
+        function hasQuizProgress(progressId) {
+            let progress = null;
+            let wrongQuestions = [];
+            try {
+                progress = JSON.parse(localStorage.getItem(`nuqthah_quiz_progress_${progressId}`) || 'null');
+            } catch (error) {
+                console.warn('Progres latihan tersimpan tidak valid:', error);
+            }
+            try {
+                const storedWrongQuestions = JSON.parse(localStorage.getItem(`nuqthah_quiz_wrong_${progressId}`) || '[]');
+                if (Array.isArray(storedWrongQuestions)) wrongQuestions = storedWrongQuestions;
+            } catch (error) {
+                console.warn('Daftar soal latihan yang salah tidak valid:', error);
+            }
+            return Boolean(Number(progress?.lastIndex) > 0 || progress?.isCompleted === true || wrongQuestions.length > 0);
+        }
+
+        function resetPracticeProgress(progressId, normalizedCourseTitle, includeHistory = false) {
+            if (!progressId) return;
+            localStorage.removeItem(`nuqthah_quiz_progress_${progressId}`);
+            localStorage.removeItem(`nuqthah_quiz_session_start_${progressId}`);
+            localStorage.removeItem(`nuqthah_quiz_wrong_${progressId}`);
+
+            if (includeHistory !== true || !currentUser?.email) return;
+            const email = currentUser.email.trim().toLowerCase();
+            const title = String(normalizedCourseTitle || '').trim().toLowerCase();
+            Object.keys(localStorage).forEach(key => {
+                const prefix = 'nuqthah_quiz_history_';
+                if (!key.startsWith(prefix) || key.slice(prefix.length).toLowerCase() !== email) return;
+                try {
+                    const records = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (!Array.isArray(records)) {
+                        console.warn('Riwayat latihan tersimpan tidak valid:', key);
+                        return;
+                    }
+                    localStorage.setItem(key, JSON.stringify(records.filter(record =>
+                        String(record?.courseTitle || '').trim().toLowerCase() !== title
+                    )));
+                } catch (error) {
+                    console.warn('Riwayat latihan tersimpan tidak valid:', error);
+                }
+            });
+        }
+
+        function getPracticeProgressSummary(progressId, totalQuestions) {
+            const progress = getPracticeProgress(progressId);
+            if (progress?.isCompleted) {
+                return `Selesai · Skor ${Number(progress.totalCorrect) || 0}/${totalQuestions}`;
+            }
+            if (Number(progress?.lastIndex) > 0) {
+                return `Progres: ${Math.min(Number(progress.lastIndex), totalQuestions)}/${totalQuestions} soal`;
+            }
+            if (hasQuizProgress(progressId)) return 'Ada soal salah yang tersimpan untuk diulang';
+            return '';
+        }
+
         function getPracticeStartScore(courseId) {
             const storedScore = Number(localStorage.getItem(`nuqthah_quiz_session_start_${courseId}`));
             return Number.isFinite(storedScore) ? storedScore : 0;
@@ -2781,16 +2890,16 @@
                 <p class="text-xs font-bold text-gray-700">Soal yang perlu diulang (${wrongQuestions.length})</p>
                 <div class="max-h-44 space-y-2 overflow-y-auto pr-1">
                     ${wrongQuestions.map((item, index) => {
-                        const question = item.question || {};
-                        const key = String(question.correct_answer || '').toLowerCase();
-                        const answerText = question[`option_${key}`] || question[`option_-${key}`] || '';
-                        const explanation = getPracticeExplanation(question);
-                        return `<article class="rounded-xl border border-amber-100 bg-amber-50/60 p-3">
+                const question = item.question || {};
+                const key = String(question.correct_answer || '').toLowerCase();
+                const answerText = question[`option_${key}`] || question[`option_-${key}`] || '';
+                const explanation = getPracticeExplanation(question);
+                return `<article class="rounded-xl border border-amber-100 bg-amber-50/60 p-3">
                             <p class="text-xs font-semibold text-gray-800">${index + 1}. ${escapeHtml(question.question || 'Soal')}</p>
                             <p class="mt-1 text-[11px] font-bold text-emerald-700">Kunci: ${escapeHtml(String(question.correct_answer || '').toUpperCase())}${answerText ? ` · ${escapeHtml(answerText)}` : ''}</p>
                             ${explanation ? `<p class="mt-1 text-[11px] leading-relaxed text-gray-600">Pembahasan: ${escapeHtml(explanation)}</p>` : ''}
                         </article>`;
-                    }).join('')}
+            }).join('')}
                 </div>
             ` : '<p class="text-xs text-emerald-700">Tidak ada soal yang perlu diulang.</p>';
         }
@@ -2845,20 +2954,36 @@
                     const cObj = bundledCoursesMap[cId];
                     const title = cObj ? cObj.title : 'Latihan Paket';
                     const progressId = getPracticeCourseGroupIds(cId)[0] || cId;
+                    const normalizedTitle = normalizePracticeCourseTitle(title);
+                    const hasProgress = hasQuizProgress(progressId);
+                    const progressSummary = hasProgress ? getPracticeProgressSummary(progressId, qList.length) : '';
 
                     cardsHtml += `
                         <div class="p-3.5 rounded-xl border border-gray-200 bg-gray-50/60 hover:bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition shadow-sm">
                             <div class="min-w-0">
                                 <h4 class="text-xs sm:text-sm font-bold text-gray-800 truncate">${escapeHtml(title)}</h4>
                                 <span class="text-[11px] text-emerald-700 font-semibold">${qList.length} Soal Tersedia</span>
+                                ${hasProgress ? `<p class="mt-1 text-[11px] font-semibold text-primary">${escapeHtml(progressSummary)}</p>` : ''}
                             </div>
-                            <button onclick="startPracticeQuizByCourse('${cId}')"
-                                class="w-full sm:w-auto shrink-0 whitespace-nowrap bg-primary text-white font-bold px-3.5 py-2 rounded-xl text-xs hover:bg-opacity-90 transition inline-flex items-center justify-center gap-1.5 shadow-sm">
-                                <i class="fas fa-play text-[10px]"></i> ${escapeHtml(getPracticeActionLabel(progressId))}
-                            </button>
+                            <div class="flex w-full sm:w-auto shrink-0 gap-2">
+                                <button onclick="startPracticeQuizByCourse(this.dataset.courseId)" data-course-id="${escapeHtml(cId)}"
+                                    class="flex-1 sm:flex-none whitespace-nowrap bg-primary text-white font-bold px-3.5 py-2 rounded-xl text-xs hover:bg-opacity-90 transition inline-flex items-center justify-center gap-1.5 shadow-sm">
+                                    <i class="fas fa-play text-[10px]"></i> ${escapeHtml(getPracticeActionLabel(progressId))}
+                                </button>
+                                ${hasProgress ? `<button type="button" onclick="requestPracticeReset(this.dataset.progressId, this.dataset.courseTitle, 'section')"
+                                    data-progress-id="${escapeHtml(progressId)}" data-course-title="${escapeHtml(normalizedTitle)}"
+                                    class="rounded-xl bg-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-200" aria-label="Reset progres ${escapeHtml(title)}">
+                                    <i class="fas fa-rotate-left"></i><span class="ml-1">Reset</span>
+                                </button>` : ''}
+                            </div>
                         </div>
                     `;
                 });
+                const bundleProgress = hasQuizProgress(courseId);
+                const bundleProgressSummary = bundleProgress
+                    ? getPracticeProgressSummary(courseId, allLoadedQuizzes.length)
+                    : '';
+                const bundleTitle = normalizePracticeCourseTitle(courseData?.title || 'Latihan Paket');
 
                 container.innerHTML = `
                     <div class="space-y-3">
@@ -2868,11 +2993,19 @@
                                     <i class="fas fa-layer-group text-emerald-600"></i> Evaluasi Gabungan Seluruh Paket
                                 </p>
                                 <p class="text-xs text-emerald-700 mt-0.5">Kerjakan seluruh ${allLoadedQuizzes.length} soal dari semua materi di dalam paket ini sekaligus.</p>
+                                ${bundleProgress ? `<p class="mt-1 text-[11px] font-semibold text-primary">${escapeHtml(bundleProgressSummary)}</p>` : ''}
                             </div>
-                            <button onclick="startPracticeQuizAll()"
-                                class="w-full sm:w-auto shrink-0 whitespace-nowrap bg-accent text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md hover:bg-opacity-90 transition inline-flex items-center justify-center gap-1.5">
-                                <i class="fas fa-bolt"></i> ${escapeHtml(getPracticeActionLabel(courseId) === 'Lanjut' ? 'Lanjut' : `Mulai Semua (${allLoadedQuizzes.length} Soal)`)}
-                            </button>
+                            <div class="flex w-full sm:w-auto shrink-0 gap-2">
+                                <button onclick="startPracticeQuizAll()"
+                                    class="flex-1 sm:flex-none whitespace-nowrap bg-accent text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md hover:bg-opacity-90 transition inline-flex items-center justify-center gap-1.5">
+                                    <i class="fas fa-bolt"></i> ${escapeHtml(getPracticeActionLabel(courseId) === 'Lanjut' ? 'Lanjut' : `Mulai Semua (${allLoadedQuizzes.length} Soal)`)}
+                                </button>
+                                ${bundleProgress ? `<button type="button" onclick="requestPracticeReset(this.dataset.progressId, this.dataset.courseTitle, 'section')"
+                                    data-progress-id="${escapeHtml(courseId)}" data-course-title="${escapeHtml(bundleTitle)}"
+                                    class="rounded-xl bg-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-200" aria-label="Reset progres evaluasi gabungan">
+                                    <i class="fas fa-rotate-left"></i><span class="ml-1">Reset</span>
+                                </button>` : ''}
+                            </div>
                         </div>
                         <div class="text-xs font-bold text-gray-500 uppercase tracking-wider pt-1">Atau Pilih Latihan per Materi:</div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2884,6 +3017,12 @@
             }
 
             /* === Sudah punya akses & Materi SATUAN === */
+            const singleProgressId = getPracticeCourseGroupIds(courseId)[0] || courseId;
+            const singleProgress = hasQuizProgress(singleProgressId);
+            const singleProgressSummary = singleProgress
+                ? getPracticeProgressSummary(singleProgressId, allLoadedQuizzes.length)
+                : '';
+            const singleTitle = normalizePracticeCourseTitle(courseData?.title || 'Latihan Soal');
             container.innerHTML = `
                 <div class="bg-emerald-50 border border-emerald-100 rounded-xl p-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2892,11 +3031,19 @@
                                 <i class="fas fa-circle-check text-emerald-600"></i> Latihan Soal Terbuka
                             </p>
                             <p class="text-xs text-emerald-600 mt-0.5">${allLoadedQuizzes.length} soal siap dikerjakan untuk menguji pemahaman Anda.</p>
+                            ${singleProgress ? `<p class="mt-1 text-[11px] font-semibold text-primary">${escapeHtml(singleProgressSummary)}</p>` : ''}
                         </div>
-                        <button onclick="startPracticeQuizAll()"
-                            class="w-full sm:w-auto shrink-0 whitespace-nowrap bg-primary text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md hover:bg-opacity-90 transition inline-flex items-center justify-center gap-1.5">
-                            <i class="fas fa-play"></i> ${escapeHtml(getPracticeActionLabel(getPracticeCourseGroupIds(courseId)[0] || courseId))}
-                        </button>
+                        <div class="flex w-full sm:w-auto shrink-0 gap-2">
+                            <button onclick="startPracticeQuizAll()"
+                                class="flex-1 sm:flex-none whitespace-nowrap bg-primary text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow-md hover:bg-opacity-90 transition inline-flex items-center justify-center gap-1.5">
+                                <i class="fas fa-play"></i> ${escapeHtml(getPracticeActionLabel(singleProgressId))}
+                            </button>
+                            ${singleProgress ? `<button type="button" onclick="requestPracticeReset(this.dataset.progressId, this.dataset.courseTitle, 'section')"
+                                data-progress-id="${escapeHtml(singleProgressId)}" data-course-title="${escapeHtml(singleTitle)}"
+                                class="rounded-xl bg-red-100 px-3 py-2 text-xs font-bold text-red-700 transition hover:bg-red-200" aria-label="Reset progres latihan">
+                                <i class="fas fa-rotate-left"></i><span class="ml-1">Reset</span>
+                            </button>` : ''}
+                        </div>
                     </div>
                 </div>
             `;
@@ -2927,6 +3074,46 @@
             launchPracticeQuizModal(allLoadedQuizzes, progressCourseId);
         }
 
+        function requestPracticeReset(progressId, normalizedCourseTitle, mode = 'section') {
+            if (!progressId) return;
+            pendingPracticeReset = { progressId, normalizedCourseTitle, mode };
+            document.getElementById('practice-reset-course-title').textContent = normalizedCourseTitle || 'Latihan Soal';
+            const historyOption = document.getElementById('practice-reset-history-option');
+            const historyCheckbox = document.getElementById('practice-reset-include-history');
+            historyCheckbox.checked = false;
+            historyOption.classList.toggle('hidden', !currentUser?.email);
+            historyOption.classList.toggle('flex', Boolean(currentUser?.email));
+            const modal = document.getElementById('practice-reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePracticeResetModal() {
+            const modal = document.getElementById('practice-reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingPracticeReset = null;
+        }
+
+        function confirmPracticeReset() {
+            if (!pendingPracticeReset) return;
+            const { progressId, normalizedCourseTitle, mode } = pendingPracticeReset;
+            const includeHistory = Boolean(
+                currentUser?.email &&
+                document.getElementById('practice-reset-include-history').checked
+            );
+            closePracticeResetModal();
+
+            if (mode === 'modal') {
+                restartPracticeQuiz(includeHistory);
+                return;
+            }
+
+            resetPracticeProgress(progressId, normalizedCourseTitle, includeHistory);
+            renderPracticeSection();
+            showToast(`Progres latihan "${normalizedCourseTitle}" telah direset${includeHistory ? ' beserta riwayat nilainya' : ''}.`, 'success', 'Latihan Direset');
+        }
+
         function launchPracticeQuizModal(quizArray, progressCourseId = activePracticeCourseId, resume = true) {
             if (!quizArray || quizArray.length === 0) {
                 showToast('Belum ada soal latihan untuk bagian ini.', 'warning', 'Soal Belum Tersedia');
@@ -2947,16 +3134,6 @@
             pqSessionStartScore = canResume
                 ? Math.min(getPracticeStartScore(activePracticeCourseId), pqScore)
                 : 0;
-            if (activePracticeCourseId && !canResume) {
-                localStorage.setItem(`nuqthah_quiz_session_start_${activePracticeCourseId}`, '0');
-                localStorage.setItem(`nuqthah_quiz_progress_${activePracticeCourseId}`, JSON.stringify({
-                    lastIndex: 0,
-                    currentSession: 1,
-                    totalCorrect: 0,
-                    totalAnswered: 0,
-                    isCompleted: false
-                }));
-            }
             pqSelected = null;
 
             document.getElementById('pq-modal-title').textContent = activePracticeTitle;
@@ -2971,10 +3148,22 @@
 
         function closePracticeQuiz() {
             document.getElementById('practice-quiz-modal').classList.add('hidden');
+            renderPracticeSection();
         }
 
-        function restartPracticeQuiz() {
+        function restartPracticeQuiz(includeHistory = false) {
+            resetPracticeProgress(activePracticeCourseId, activePracticeCourseTitle, includeHistory);
+            pqIndex = 0;
+            pqScore = 0;
+            pqSessionStartScore = 0;
+            pqReviewMode = false;
+            pqReviewQuestions = [];
+            pqReviewIndex = 0;
+            pqPendingSessionResult = null;
+            pqSelected = null;
+            closePracticeSessionModal();
             launchPracticeQuizModal(activePracticeQuizzes, activePracticeCourseId, false);
+            showToast(`Progres latihan "${activePracticeCourseTitle}" telah direset${includeHistory ? ' beserta riwayat nilainya' : ''}.`, 'success', 'Latihan Direset');
         }
 
         function renderPracticeQuestion() {
