@@ -155,6 +155,7 @@
                     class="text-red-300 hover:text-red-200 underline ml-0.5 font-bold">Keluar</button>
             </div>
         </div>
+
     </nav>
 
     <!-- ================= MAIN ================= -->
@@ -198,15 +199,21 @@
             <p class="text-sm text-gray-500 mb-6">Pilih modul materi spesifik yang tersedia (Non-Paket).</p>
 
             <select id="course-select"
-                class="w-full border border-gray-200 p-3.5 rounded-2xl text-sm focus:outline-none focus:border-primary bg-gray-50 mb-6 font-semibold">
+                onchange="updateStartQuizButton()"
+                class="w-full border border-gray-200 p-3.5 rounded-2xl text-sm focus:outline-none focus:border-primary bg-gray-50 mb-2 font-semibold">
                 <option value="">-- Pilih Materi --</option>
             </select>
 
-            <div class="flex gap-3">
+            <div id="course-progress-info" class="hidden mb-5 text-xs text-emerald-700 font-semibold"></div>
+            <div class="flex flex-col-reverse sm:flex-row gap-3">
                 <button onclick="backToSubfilter()"
-                    class="w-1/3 bg-gray-100 text-gray-700 font-bold py-3.5 rounded-2xl hover:bg-gray-200 transition text-xs">Kembali</button>
+                    class="sm:w-1/3 bg-gray-100 text-gray-700 font-bold py-3.5 rounded-2xl hover:bg-gray-200 transition text-xs">Kembali</button>
+                <button id="course-reset-btn" onclick="requestCourseReset()"
+                    class="hidden sm:w-auto bg-red-100 text-red-700 font-bold px-4 py-3.5 rounded-2xl hover:bg-red-200 transition text-xs whitespace-nowrap">
+                    <i class="fas fa-rotate-left mr-1"></i> Reset Progres
+                </button>
                 <button id="start-quiz-btn" onclick="startQuiz()"
-                    class="w-2/3 bg-primary hover:bg-opacity-90 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all text-sm tracking-wide disabled:opacity-60 disabled:cursor-not-allowed">
+                    class="flex-1 bg-primary hover:bg-opacity-90 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all text-sm tracking-wide disabled:opacity-60 disabled:cursor-not-allowed">
                     Mulai Tantangan Kuis 🚀
                 </button>
             </div>
@@ -239,7 +246,14 @@
             <div
                 class="flex justify-between items-center text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
                 <span id="question-counter">Soal 1 dari 5</span>
-                <span id="score-badge" class="text-accent">Skor: 0</span>
+                <div class="flex items-center gap-2">
+                    <span id="score-badge" class="text-accent">Skor: 0</span>
+                    <button type="button" onclick="requestQuizReset('active')"
+                        class="rounded-lg bg-red-50 px-2 py-1 text-[10px] font-bold normal-case text-red-700 hover:bg-red-100 transition"
+                        aria-label="Reset latihan soal">
+                        <i class="fas fa-rotate-left mr-1"></i>Reset
+                    </button>
+                </div>
             </div>
 
             <h3 id="question-text" class="text-lg md:text-xl font-bold text-gray-800 mb-6 leading-relaxed"></h3>
@@ -284,6 +298,10 @@
             <button onclick="showPartialResult()"
                 class="mt-4 text-[11px] text-gray-400 underline hover:text-gray-600 transition">
                 Lihat Hasil Sementara
+            </button>
+            <button onclick="restartCurrentQuiz()"
+                class="mt-3 block mx-auto text-[11px] font-bold text-red-600 underline hover:text-red-700 transition">
+                <i class="fas fa-rotate-left mr-1"></i>Reset &amp; Ulangi Trial
             </button>
         </div>
 
@@ -336,13 +354,41 @@
                 <button onclick="resetQuiz()"
                     class="flex-1 bg-gray-100 text-gray-700 font-bold py-3 rounded-xl hover:bg-gray-200 transition text-xs">Pilih
                     Kategori Lain</button>
-                <button onclick="startQuiz()"
+                <button onclick="requestQuizReset('active')"
                     class="flex-1 bg-primary text-white font-bold py-3 rounded-xl hover:bg-opacity-90 transition text-xs">Ulangi
                     Kuis</button>
             </div>
         </div>
 
     </main>
+
+    <div id="quiz-reset-modal"
+        class="fixed inset-0 z-[1000002] hidden items-center justify-center bg-black/60 p-4">
+        <div class="modal-fade w-full max-w-md rounded-2xl border border-accent/20 bg-white p-5 shadow-2xl sm:p-6">
+            <div class="mb-4 flex items-start gap-3">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                    <i class="fas fa-rotate-left"></i>
+                </div>
+                <div class="min-w-0">
+                    <h2 class="text-lg font-bold text-primary">Reset Latihan Soal?</h2>
+                    <p class="mt-1 text-sm text-gray-600">Materi: <span id="quiz-reset-course-title" class="font-bold text-gray-800"></span></p>
+                </div>
+            </div>
+            <p class="mb-4 text-sm leading-relaxed text-gray-600">
+                Progres sesi, skor sementara, dan daftar soal salah untuk materi ini akan dihapus.
+            </p>
+            <label id="quiz-reset-history-option" class="mb-5 hidden items-start gap-2.5 rounded-xl border border-amber-100 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+                <input id="quiz-reset-include-history" type="checkbox" class="mt-0.5 rounded border-amber-300 text-primary focus:ring-primary">
+                <span>Hapus juga riwayat nilai materi ini dari Evaluasi Pemahaman di Dashboard</span>
+            </label>
+            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <button type="button" onclick="closeQuizResetModal()"
+                    class="rounded-xl bg-gray-100 px-4 py-3 text-sm font-bold text-gray-700 transition hover:bg-gray-200">Batal</button>
+                <button type="button" onclick="confirmQuizReset()"
+                    class="rounded-xl bg-red-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-red-700">Ya, Reset Latihan</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ================= FOOTER ================= -->
     <footer class="text-center py-6 text-xs text-gray-400">
@@ -513,6 +559,7 @@
         let hasFullAccess = false;
 
         let currentUser = null;
+        let pendingQuizResetContext = null;
         try {
             currentUser = JSON.parse(localStorage.getItem('nuqthah_current_user')) || null;
         } catch (e) {
@@ -562,12 +609,75 @@
         }
 
         function getQuizProgress(courseId) {
+            const progressId = getQuizProgressId(courseId);
             try {
-                return JSON.parse(localStorage.getItem(`nuqthah_quiz_progress_${courseId}`) || 'null');
+                return JSON.parse(localStorage.getItem(`nuqthah_quiz_progress_${progressId}`) || 'null');
             } catch (error) {
                 console.warn('Progres kuis tersimpan tidak valid:', error);
                 return null;
             }
+        }
+
+        function getQuizProgressId(courseId) {
+            if (!courseId) return courseId;
+            const course = allCoursesData.find(item => String(item.course_id) === String(courseId));
+            if (!course) return courseId;
+            const title = cleanCourseTitle(course.title);
+            const group = allCoursesData
+                .filter(item =>
+                    item.category === course.category &&
+                    item.subfilter === course.subfilter &&
+                    cleanCourseTitle(item.title) === title
+                )
+                .sort((a, b) =>
+                    (Number(a.position) || 0) - (Number(b.position) || 0) ||
+                    String(a.course_id).localeCompare(String(b.course_id))
+                );
+            return group[0]?.course_id || courseId;
+        }
+
+        function hasQuizProgress(progressId) {
+            let progress = null;
+            let wrongQuestions = [];
+            try {
+                progress = JSON.parse(localStorage.getItem(`nuqthah_quiz_progress_${progressId}`) || 'null');
+            } catch (error) {
+                console.warn('Progres kuis tersimpan tidak valid:', error);
+            }
+            try {
+                const storedWrongQuestions = JSON.parse(localStorage.getItem(`nuqthah_quiz_wrong_${progressId}`) || '[]');
+                if (Array.isArray(storedWrongQuestions)) wrongQuestions = storedWrongQuestions;
+            } catch (error) {
+                console.warn('Daftar soal yang perlu diulang tidak valid:', error);
+            }
+            return Boolean((Number(progress?.lastIndex) > 0 || progress?.isCompleted === true) || wrongQuestions.length > 0);
+        }
+
+        function resetQuizProgress(progressId, normalizedCourseTitle, includeHistory = false) {
+            if (!progressId) return;
+            localStorage.removeItem(`nuqthah_quiz_progress_${progressId}`);
+            localStorage.removeItem(`nuqthah_quiz_session_start_${progressId}`);
+            localStorage.removeItem(`nuqthah_quiz_wrong_${progressId}`);
+
+            if (includeHistory !== true || !currentUser?.email) return;
+            const email = currentUser.email.trim().toLowerCase();
+            const title = String(normalizedCourseTitle || '').trim().toLowerCase();
+            Object.keys(localStorage).forEach(key => {
+                const prefix = 'nuqthah_quiz_history_';
+                if (!key.startsWith(prefix) || key.slice(prefix.length).toLowerCase() !== email) return;
+                try {
+                    const records = JSON.parse(localStorage.getItem(key) || '[]');
+                    if (!Array.isArray(records)) {
+                        console.warn('Riwayat kuis tersimpan tidak valid:', key);
+                        return;
+                    }
+                    localStorage.setItem(key, JSON.stringify(records.filter(record =>
+                        String(record?.courseTitle || '').trim().toLowerCase() !== title
+                    )));
+                } catch (error) {
+                    console.warn('Riwayat kuis tersimpan tidak valid:', error);
+                }
+            });
         }
 
         function getQuizHistory() {
@@ -589,11 +699,12 @@
         }
 
         function getSessionStartScoreStorageKey(courseId) {
-            return `nuqthah_quiz_session_start_${courseId}`;
+            return `nuqthah_quiz_session_start_${getQuizProgressId(courseId)}`;
         }
 
         function saveQuizProgress(courseId, isCompleted = false) {
-            localStorage.setItem(`nuqthah_quiz_progress_${courseId}`, JSON.stringify({
+            const progressId = getQuizProgressId(courseId);
+            localStorage.setItem(`nuqthah_quiz_progress_${progressId}`, JSON.stringify({
                 lastIndex: currentIndex,
                 currentSession: Math.min(totalSessions, Math.floor(currentIndex / SOAL_PER_SESI) + 1),
                 totalCorrect: score,
@@ -623,8 +734,9 @@
         }
 
         function getWrongQuestions(courseId) {
+            const progressId = getQuizProgressId(courseId);
             try {
-                const questions = JSON.parse(localStorage.getItem(`nuqthah_quiz_wrong_${courseId}`) || '[]');
+                const questions = JSON.parse(localStorage.getItem(`nuqthah_quiz_wrong_${progressId}`) || '[]');
                 return Array.isArray(questions) ? questions : [];
             } catch (error) {
                 console.warn('Daftar soal yang perlu diulang tidak valid:', error);
@@ -633,7 +745,8 @@
         }
 
         function saveWrongQuestions(courseId, questions) {
-            if (courseId) localStorage.setItem(`nuqthah_quiz_wrong_${courseId}`, JSON.stringify(questions));
+            const progressId = getQuizProgressId(courseId);
+            if (progressId) localStorage.setItem(`nuqthah_quiz_wrong_${progressId}`, JSON.stringify(questions));
         }
 
         function addWrongQuestion(question) {
@@ -689,10 +802,96 @@
         function updateStartQuizButton() {
             const courseId = document.getElementById('course-select').value;
             const button = document.getElementById('start-quiz-btn');
+            const progressInfo = document.getElementById('course-progress-info');
+            const resetButton = document.getElementById('course-reset-btn');
+            const progressId = courseId ? getQuizProgressId(courseId) : '';
             const progress = courseId ? getQuizProgress(courseId) : null;
             const canResume = progress && !progress.isCompleted && progress.lastIndex > 0;
 
             button.textContent = canResume ? 'Lanjut' : 'Mulai Tantangan Kuis 🚀';
+            const hasProgress = courseId && hasQuizProgress(progressId);
+            resetButton.classList.toggle('hidden', !hasProgress);
+            progressInfo.classList.toggle('hidden', !hasProgress);
+            if (hasProgress) {
+                progressInfo.textContent = progress?.isCompleted
+                    ? 'Latihan pernah diselesaikan'
+                    : Number(progress?.lastIndex) > 0
+                        ? `Progres tersimpan: Soal ${progress.lastIndex} · Sesi ${progress.currentSession || 1}`
+                        : 'Ada soal salah yang tersimpan untuk diulang';
+            } else {
+                progressInfo.textContent = '';
+            }
+        }
+
+        function requestCourseReset() {
+            requestQuizReset('step');
+        }
+
+        function requestQuizReset(context) {
+            const selectedId = context === 'step'
+                ? document.getElementById('course-select').value
+                : selectedCourseObj?.course_id || document.getElementById('course-select').value;
+            if (!selectedId) return;
+            if (!selectedCourseObj || String(selectedCourseObj.course_id) !== String(selectedId)) {
+                selectedCourseObj = allCoursesData.find(course => String(course.course_id) === String(selectedId)) || null;
+            }
+            const title = selectedCourseObj ? cleanCourseTitle(selectedCourseObj.title) : 'Latihan Soal';
+            pendingQuizResetContext = {
+                context,
+                progressId: getQuizProgressId(selectedId),
+                normalizedCourseTitle: title
+            };
+            document.getElementById('quiz-reset-course-title').textContent = title;
+            const historyOption = document.getElementById('quiz-reset-history-option');
+            const historyCheckbox = document.getElementById('quiz-reset-include-history');
+            historyCheckbox.checked = false;
+            historyOption.classList.toggle('hidden', !currentUser?.email);
+            historyOption.classList.toggle('flex', Boolean(currentUser?.email));
+            const modal = document.getElementById('quiz-reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQuizResetModal() {
+            const modal = document.getElementById('quiz-reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingQuizResetContext = null;
+        }
+
+        function confirmQuizReset() {
+            if (!pendingQuizResetContext) return;
+            const { context, progressId, normalizedCourseTitle } = pendingQuizResetContext;
+            const includeHistory = Boolean(
+                currentUser?.email &&
+                document.getElementById('quiz-reset-include-history').checked
+            );
+            resetQuizProgress(progressId, normalizedCourseTitle, includeHistory);
+            closeQuizResetModal();
+
+            if (context === 'step') {
+                updateStartQuizButton();
+            } else {
+                currentIndex = 0;
+                score = 0;
+                sessionStartScore = 0;
+                isReviewMode = false;
+                reviewQuestions = [];
+                reviewIndex = 0;
+                pendingSessionResult = null;
+                selectedOption = null;
+                closeSessionCompleteModal();
+                document.getElementById('result-container').classList.add('hidden');
+                document.getElementById('quiz-locked').classList.add('hidden');
+                document.getElementById('step-course').classList.add('hidden');
+                document.getElementById('quiz-container').classList.remove('hidden');
+                renderQuestion();
+            }
+            showToast(`Progres latihan "${normalizedCourseTitle}" telah direset${includeHistory ? ' beserta riwayat nilainya' : ''}.`, 'success', 'Latihan Direset');
+        }
+
+        function restartCurrentQuiz() {
+            requestQuizReset('active');
         }
 
         function showToast(message, type = 'info', title = '') {
