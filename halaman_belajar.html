@@ -580,57 +580,110 @@
             </div>
 
             <section class="overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50 shadow-sm">
-                <button id="video-quality-help-button" type="button" aria-expanded="true"
+                <button id="video-quality-help-button" type="button" aria-expanded="false"
                     aria-controls="video-quality-help-guide"
                     class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-bold text-emerald-950 transition hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-primary/40">
                     <span>🛠️ Video buram? Panduan membuat video lebih jernih</span>
                     <span id="video-quality-help-toggle-label"
-                        class="shrink-0 text-xs font-semibold text-emerald-800">Sembunyikan</span>
+                        class="shrink-0 text-xs font-semibold text-emerald-800">Tampilkan</span>
                 </button>
-                <div id="video-quality-help-guide" class="space-y-4 border-t border-emerald-200 bg-white p-4">
-                    <p class="text-sm text-gray-700">Pasang ekstensi Auto HD + FPS agar browser mencoba memilih kualitas
-                        video yang lebih tinggi.</p>
-
-                    <div class="rounded-lg border border-blue-100 bg-blue-50/70 p-3">
-                        <h3 class="font-bold text-blue-950">Laptop / PC</h3>
-                        <ol class="mt-2 list-inside list-decimal space-y-1.5 text-sm text-gray-700">
-                            <li>Klik tombol <strong>Buka ekstensi Auto HD + FPS</strong> di bawah.</li>
-                            <li>Pilih <strong>Tambahkan ke Chrome</strong>, lalu konfirmasi pemasangan.</li>
-                            <li>Kembali ke halaman Nuqthah dan muat ulang halaman.</li>
+                <div id="video-quality-help-guide" class="hidden space-y-3 border-t border-emerald-200 bg-white p-4">
+                    <div id="video-guide-desktop" class="hidden rounded-xl border border-blue-100 bg-blue-50/70 p-4">
+                        <h3 class="font-bold text-blue-950">Untuk komputer</h3>
+                        <ol class="mt-2 list-inside list-decimal space-y-1.5 text-sm leading-relaxed text-gray-700">
+                            <li>Pasang ekstensi Auto HD + FPS.</li>
+                            <li>Kembali ke video ini lalu muat ulang halaman.</li>
                         </ol>
-                    </div>
-
-                    <div class="rounded-lg border border-emerald-100 bg-emerald-50/70 p-3">
-                        <h3 class="font-bold text-emerald-950">HP / tablet</h3>
-                        <ol class="mt-2 list-inside list-decimal space-y-1.5 text-sm text-gray-700">
-                            <li>Instal <strong>Lemur Browser</strong> dari Play Store atau App Store.</li>
-                            <li>Tekan tombol <strong>Buka Nuqthah di Lemur Browser</strong> di bawah.</li>
-                            <li>Ketuk tombol ekstensi di bawah, lalu tambahkan ekstensi ke Lemur.</li>
-                            <li>Kembali ke halaman Nuqthah dan muat ulang halaman.</li>
-                        </ol>
-                        <a id="open-nuqthah-in-lemur" href="https://markaz.nuqthahlearning.my.id"
-                            class="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-800">
-                            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
-                            Buka Nuqthah di Lemur Browser
+                        <a href="https://chromewebstore.google.com/detail/youtube-auto-hd-+-fps/fcphghnknhkimeagdglkljinmpbagone"
+                            target="_blank" rel="noopener noreferrer"
+                            class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-primary/90">
+                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            Pasang Auto HD + FPS
                         </a>
-                        <p id="lemur-open-help" class="mt-2 text-xs text-gray-600">Android: Lemur terbuka langsung, atau
-                            Play Store jika belum terpasang. iPhone/iPad: tombol membuka App Store.</p>
                     </div>
 
-                    <a href="https://chromewebstore.google.com/detail/youtube-auto-hd-+-fps/fcphghnknhkimeagdglkljinmpbagone"
-                        target="_blank" rel="noopener noreferrer"
-                        class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-primary/90">
-                        <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                        Buka ekstensi Auto HD + FPS
-                    </a>
+                    <div id="video-guide-android" class="hidden rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                        <h3 class="font-bold text-emerald-950">Untuk Android</h3>
+                        <ol class="mt-2 list-inside list-decimal space-y-1.5 text-sm leading-relaxed text-gray-700">
+                            <li>Buka video ini di Lemur Browser.</li>
+                            <li>Pasang ekstensi Auto HD + FPS di Lemur.</li>
+                        </ol>
+                        <a id="open-nuqthah-in-lemur" href="#"
+                            class="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-800">
+                            <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+                            Buka Video Ini di Lemur Browser
+                        </a>
+                        <p class="mt-2 text-xs leading-relaxed text-gray-600">Jika Lemur belum terpasang, tombol akan membuka Play Store.</p>
+                    </div>
 
-                    <p
-                        class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-                        Ekstensi tidak menjamin kualitas HD di semua video. Periksa nama penerbit dan izin sebelum
-                        memasang.
-                    </p>
+                    <div id="video-guide-lemur" class="hidden rounded-xl border border-emerald-100 bg-emerald-50/70 p-4">
+                        <h3 class="font-bold text-emerald-950">Anda sudah membuka Lemur Browser</h3>
+                        <ol class="mt-2 list-inside list-decimal space-y-1.5 text-sm leading-relaxed text-gray-700">
+                            <li>Pasang ekstensi Auto HD + FPS.</li>
+                            <li>Kembali ke video ini, lalu muat ulang pemutar.</li>
+                        </ol>
+                        <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                            <a href="https://chromewebstore.google.com/detail/youtube-auto-hd-+-fps/fcphghnknhkimeagdglkljinmpbagone"
+                                target="_blank" rel="noopener noreferrer"
+                                class="flex items-center justify-center gap-2 rounded-xl bg-primary px-3 py-3 text-center text-sm font-bold text-white transition hover:bg-primary/90">
+                                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                Pasang Ekstensi Auto HD + FPS
+                            </a>
+                            <button id="lemur-refresh-video" type="button"
+                                class="rounded-xl bg-emerald-700 px-3 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">
+                                <i class="fas fa-rotate-right mr-1" aria-hidden="true"></i>
+                                Sudah Terpasang? Muat Ulang Video
+                            </button>
+                        </div>
+                        <button id="reopen-lemur-hd-setup" type="button"
+                            class="mt-3 w-full rounded-lg px-3 py-2 text-xs font-semibold text-primary underline hover:bg-emerald-100">
+                            Tampilkan Panduan Pasang Auto HD
+                        </button>
+                    </div>
+
+                    <div id="video-guide-ios" class="hidden rounded-xl border border-indigo-100 bg-indigo-50/70 p-4">
+                        <h3 class="font-bold text-indigo-950">Untuk iPhone / iPad</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-gray-700">
+                            Kualitas HD akan meningkat otomatis saat video ditonton dalam mode Layar Penuh / Lanskap.
+                            Tekan tombol putar layar di pemutar dan gunakan koneksi internet yang stabil.
+                        </p>
+                    </div>
+
                 </div>
             </section>
+
+            <div id="lemur-hd-setup-modal" role="dialog" aria-modal="true" aria-labelledby="lemur-hd-setup-title"
+                class="fixed inset-0 z-[999998] hidden items-center justify-center bg-black/70 p-3 sm:p-4">
+                <div class="modal-fade max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-6">
+                    <div class="mb-4 flex items-start gap-3">
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div>
+                            <h2 id="lemur-hd-setup-title" class="text-lg font-bold text-primary">Tinggal 1 Langkah Lagi untuk Video HD</h2>
+                            <p class="mt-2 text-sm leading-relaxed text-gray-600">
+                                Ketuk tombol di bawah, lalu pilih <strong>“Tambahkan ke Chrome”</strong>. Setelah selesai, kembali ke tab ini dan tekan <strong>“Sudah Terpasang”</strong>.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <a href="https://chromewebstore.google.com/detail/youtube-auto-hd-+-fps/fcphghnknhkimeagdglkljinmpbagone"
+                            target="_blank" rel="noopener noreferrer"
+                            class="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-primary/90">
+                            <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            Pasang Ekstensi Auto HD Sekarang
+                        </a>
+                        <button id="lemur-hd-setup-done" type="button"
+                            class="rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-800">
+                            Sudah Terpasang — Muat Ulang Video
+                        </button>
+                        <button id="lemur-hd-setup-later" type="button"
+                            class="rounded-xl px-4 py-2 text-sm font-semibold text-gray-500 transition hover:bg-gray-100">
+                            Nanti Saja
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- Detail Materi & Pengajar -->
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
@@ -1195,7 +1248,6 @@
         const videoQualityHelpGuide = document.getElementById('video-quality-help-guide');
         const videoQualityHelpToggleLabel = document.getElementById('video-quality-help-toggle-label');
         const openNuqthahInLemurButton = document.getElementById('open-nuqthah-in-lemur');
-        const lemurOpenHelp = document.getElementById('lemur-open-help');
 
         /* ================================================================
            HELPER PARSE BUNDLING PAKET
@@ -1464,6 +1516,7 @@
         };
 
         document.addEventListener('DOMContentLoaded', async () => {
+            initializeVideoQualityGuide();
             updateModuleSidebarPosition();
             const learningTopNav = document.querySelector('.learning-top-nav');
             const updateLearningNavHeight = () => {
@@ -2335,37 +2388,112 @@
         }
 
         function toggleVideoQualityHelp() {
+            if (!videoQualityHelpButton || !videoQualityHelpGuide || !videoQualityHelpToggleLabel) return;
             const isExpanded = videoQualityHelpButton.getAttribute('aria-expanded') === 'true';
             videoQualityHelpButton.setAttribute('aria-expanded', String(!isExpanded));
             videoQualityHelpGuide.classList.toggle('hidden', isExpanded);
             videoQualityHelpToggleLabel.textContent = isExpanded ? 'Tampilkan' : 'Sembunyikan';
         }
 
-        function openNuqthahWithLemur(event) {
-            const websiteUrl = 'https://markaz.nuqthahlearning.my.id';
-            const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.lemurbrowser.exts';
-            const appStoreUrl = 'https://apps.apple.com/id/app/id1662756821';
+        function detectVideoGuideDevice() {
             const userAgent = navigator.userAgent || '';
-            const isIOS = /iPad|iPhone|iPod/.test(userAgent) ||
+            const isIOS = /iPhone|iPad|iPod/i.test(userAgent) ||
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-            const isAndroid = /Android/i.test(userAgent);
+            if (isIOS) return 'ios';
 
-            if (isAndroid) {
-                event.preventDefault();
-                const url = new URL(websiteUrl);
-                const fallbackUrl = encodeURIComponent(playStoreUrl);
-                window.location.href = `intent://${url.host}${url.pathname}${url.search}${url.hash}#Intent;scheme=https;package=com.lemurbrowser.exts;S.browser_fallback_url=${fallbackUrl};end`;
-            } else if (isIOS) {
-                event.preventDefault();
-                openNuqthahInLemurButton.href = appStoreUrl;
-                openNuqthahInLemurButton.textContent = 'Buka Lemur di App Store';
-                lemurOpenHelp.textContent = 'Setelah Lemur terpasang, buka Nuqthah melalui browser tersebut.';
-                window.location.href = appStoreUrl;
-            } else {
-                openNuqthahInLemurButton.href = websiteUrl;
-                openNuqthahInLemurButton.target = '_blank';
-                openNuqthahInLemurButton.rel = 'noopener noreferrer';
+            const isLemurBrowser = /Lemur/i.test(userAgent);
+            const isAndroid = /Android/i.test(userAgent) || isLemurBrowser;
+            const setupHD = new URLSearchParams(window.location.search).get('setup_hd') === '1';
+            if (isAndroid && (isLemurBrowser || setupHD)) return 'android-lemur';
+            if (isAndroid) return 'android';
+            return 'desktop';
+        }
+
+        function initializeVideoQualityGuide() {
+            if (videoQualityHelpButton && videoQualityHelpGuide && videoQualityHelpToggleLabel) {
+                videoQualityHelpButton.setAttribute('aria-expanded', 'false');
+                videoQualityHelpGuide.classList.add('hidden');
+                videoQualityHelpToggleLabel.textContent = 'Tampilkan';
             }
+
+            const guideByDevice = {
+                desktop: 'video-guide-desktop',
+                android: 'video-guide-android',
+                'android-lemur': 'video-guide-lemur',
+                ios: 'video-guide-ios'
+            };
+            const activeGuideId = guideByDevice[detectVideoGuideDevice()];
+            Object.values(guideByDevice).forEach(id => {
+                const guide = document.getElementById(id);
+                if (guide) guide.classList.toggle('hidden', id !== activeGuideId);
+            });
+
+            const doneButton = document.getElementById('lemur-hd-setup-done');
+            const laterButton = document.getElementById('lemur-hd-setup-later');
+            const refreshButton = document.getElementById('lemur-refresh-video');
+            const reopenButton = document.getElementById('reopen-lemur-hd-setup');
+            if (doneButton) doneButton.addEventListener('click', finishLemurHdSetup);
+            if (laterButton) laterButton.addEventListener('click', dismissLemurHdSetup);
+            if (refreshButton) refreshButton.addEventListener('click', finishLemurHdSetup);
+            if (reopenButton) reopenButton.addEventListener('click', showLemurHdSetupModal);
+
+            const isSetupHD = new URLSearchParams(window.location.search).get('setup_hd') === '1';
+            const isLemurBrowser = /Lemur/i.test(navigator.userAgent || '');
+            const isDismissed = sessionStorage.getItem('nuqthah_auto_hd_setup_dismissed') === '1';
+            if (
+                (isSetupHD || isLemurBrowser) &&
+                localStorage.getItem('nuqthah_auto_hd_setup_done') !== '1' &&
+                !isDismissed
+            ) {
+                showLemurHdSetupModal();
+            }
+        }
+
+        function showLemurHdSetupModal() {
+            const modal = document.getElementById('lemur-hd-setup-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLemurHdSetupModal() {
+            const modal = document.getElementById('lemur-hd-setup-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function clearSetupHDParameter() {
+            const targetUrl = new URL(window.location.href);
+            if (!targetUrl.searchParams.has('setup_hd')) return;
+            targetUrl.searchParams.delete('setup_hd');
+            window.history.replaceState(window.history.state, '', targetUrl.toString());
+        }
+
+        function finishLemurHdSetup() {
+            localStorage.setItem('nuqthah_auto_hd_setup_done', '1');
+            sessionStorage.removeItem('nuqthah_auto_hd_setup_dismissed');
+            clearSetupHDParameter();
+            window.location.reload();
+        }
+
+        function dismissLemurHdSetup() {
+            sessionStorage.setItem('nuqthah_auto_hd_setup_dismissed', '1');
+            clearSetupHDParameter();
+            closeLemurHdSetupModal();
+        }
+
+        function openNuqthahWithLemur(event) {
+            if (!event || detectVideoGuideDevice() !== 'android') return;
+            const playStoreUrl = 'https://play.google.com/store/apps/details?id=com.lemurbrowser.exts';
+            const targetUrl = window.location.protocol === 'https:'
+                ? new URL(window.location.href)
+                : new URL(`https://markaz.nuqthahlearning.my.id/halaman_belajar.html${window.location.search}`);
+            targetUrl.searchParams.set('setup_hd', '1');
+            const fallbackUrl = encodeURIComponent(playStoreUrl);
+            event.preventDefault();
+            window.location.href =
+                `intent://${targetUrl.host}${targetUrl.pathname}${targetUrl.search}${targetUrl.hash}#Intent;scheme=https;package=com.lemurbrowser.exts;S.browser_fallback_url=${fallbackUrl};end`;
         }
 
         /* ================================================================
@@ -2471,8 +2599,8 @@
         }
 
         function setupCustomPlayerEvents() {
-            videoQualityHelpButton.addEventListener('click', toggleVideoQualityHelp);
-            openNuqthahInLemurButton.addEventListener('click', openNuqthahWithLemur);
+            if (videoQualityHelpButton) videoQualityHelpButton.addEventListener('click', toggleVideoQualityHelp);
+            if (openNuqthahInLemurButton) openNuqthahInLemurButton.addEventListener('click', openNuqthahWithLemur);
 
             videoClickArea.addEventListener('click', (e) => {
                 if (e.target.closest('#player-error')) return;
