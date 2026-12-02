@@ -1441,6 +1441,9 @@
             const formattedDate = dateObj.toLocaleString('id-ID', options) + ' CLT';
             const courseTitle = schedule.courses?.title || 'Kelas Anda';
             const instructor = schedule.courses?.instructor || 'Pengajar';
+            const rescheduleReason = String(schedule.reschedule_reason || '')
+                .replace(/^(?:Jadwal digeser otomatis setelah Pertemuan \d+:\s*)+/i, '')
+                .trim();
 
             const isOnline = schedule.meeting_link && schedule.meeting_link.startsWith('http');
             const btnText = isOnline ? 'Gabung Meeting' : 'Lihat Detail';
@@ -1457,7 +1460,7 @@
                     <div class="bg-amber-50 border border-amber-200 rounded-lg p-2 mb-2 flex items-start gap-1.5 text-left">
                         <i class="fas fa-exclamation-circle text-amber-500 mt-0.5 text-[10px]"></i>
                         <div class="text-[10px] text-amber-700 leading-tight">
-                            <strong>Jadwal Diubah:</strong> ${escapeHtml(schedule.reschedule_reason)}
+                            <strong>Jadwal Diubah:</strong> ${escapeHtml(rescheduleReason || 'Jadwal kelas telah diperbarui.')}
                         </div>
                     </div>
                 `;
@@ -1469,8 +1472,8 @@
                         <span class="bg-emerald-100 text-emerald-700 text-[9px] font-bold px-2 py-0.5 rounded uppercase">Terdekat</span>
                         ${rescheduleBadgeHtml}
                     </div>
-                    <h4 class="text-sm font-bold text-gray-800 line-clamp-1" title="${escapeHtml(schedule.title)}">${escapeHtml(schedule.title)}</h4>
-                    <p class="text-[10px] text-gray-500 truncate mb-2">${escapeHtml(courseTitle)} • ${escapeHtml(instructor)}</p>
+                    <h4 class="text-sm font-bold text-gray-800 line-clamp-1" title="${escapeHtml(courseTitle)}">${escapeHtml(courseTitle)}</h4>
+                    <p class="text-[10px] text-gray-500 truncate mb-2">${escapeHtml(instructor)}</p>
                     
                     <div class="flex items-center gap-1.5 text-[11px] font-semibold text-primary mb-3">
                         <i class="far fa-clock"></i> ${formattedDate}
@@ -1825,7 +1828,8 @@
                     ? `<span class="inline-flex min-w-0 max-w-full items-start gap-1 whitespace-normal break-words text-[8px] bg-gray-50 text-gray-600 font-bold px-1.5 py-0.5 rounded border border-gray-200"><i class="fas fa-book-open mt-px shrink-0"></i><span class="min-w-0 break-words">${escapeHtml(course.facility.trim())}</span></span>`
                     : '';
                 const badgesHtml = [bundleBadgeHtml, pdfBadgeHtml, facilityBadgeHtml].filter(Boolean).join('');
-                const courseMeta = `${escapeHtml(course.class_type || 'E-LEARNING')} • ${escapeHtml(course.meetings || '-')} Pertemuan • Kuota ${escapeHtml(course.quota || '-')}`;
+                const meetingCount = String(course.meetings || '').replace(/\s*Pertemuan\s*$/i, '').trim() || '-';
+                const courseMeta = `${escapeHtml(course.class_type || 'E-LEARNING')} • ${escapeHtml(meetingCount)} Pertemuan • Kuota ${escapeHtml(course.quota || '-')}`;
 
                 let topBadgesHtml = isPurchased
                     ? `<div class="absolute top-2 left-2 z-20 bg-emerald-500 text-white px-2 py-0.5 rounded shadow-sm text-[9px] font-bold uppercase flex items-center gap-1"><i class="fas fa-check"></i> Terbuka</div>`
