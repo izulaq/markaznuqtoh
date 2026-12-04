@@ -5,7 +5,6 @@ require('dotenv').config();
 const midtransClient = require('midtrans-client');
 const isMidtransProduction = process.env.MIDTRANS_IS_PRODUCTION === 'true';
 const { createClient } = require('@supabase/supabase-js');
-const nodemailer = require('nodemailer');
 
 const app = express();
 const MAX_PDF_SIZE = 4 * 1024 * 1024;
@@ -333,15 +332,6 @@ let snap = new midtransClient.Snap({
     isProduction: isMidtransProduction,
     serverKey: process.env.MIDTRANS_SERVER_KEY,
     clientKey: process.env.MIDTRANS_CLIENT_KEY
-});
-
-// Konfigurasi Pengirim Email (Gmail SMTP)
-const mailTransporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
 });
 
 // ================= HELPER: PARSE BUNDLING PAKET & METADATA =================
@@ -1337,8 +1327,15 @@ app.post('/api/send-otp', async (req, res) => {
             });
         }
 
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            throw new Error('Pengiriman email belum dikonfigurasi.');
+        if (!userExist.whatsapp) {
+            return res.status(400).json({
+                success: false,
+                error: 'Nomor WhatsApp belum terdaftar pada akun ini. Silakan hubungi admin.'
+            });
+        }
+
+        if (!process.env.FONNTE_TOKEN) {
+            throw new Error('Pengiriman WhatsApp belum dikonfigurasi.');
         }
 
         const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
@@ -1350,24 +1347,15 @@ app.post('/api/send-otp', async (req, res) => {
 
         if (otpErr) throw otpErr;
 
-        await mailTransporter.sendMail({
-            from: `"Nuqthah Learning Center" <${process.env.EMAIL_USER}>`,
-            to: email,
-            subject: `${otpCode} adalah Kode Masuk OTP Nuqthah Learning Anda`,
-            html: `
-                <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e5e7eb; border-radius: 16px;">
-                    <h2 style="color: #234B36; margin-top: 0;">Nuqthah Learning Center</h2>
-                    <p style="color: #374151; font-size: 14px;">Assalamu'alaikum <strong>${userExist.name}</strong>,</p>
-                    <p style="color: #374151; font-size: 14px;">Berikut adalah kode OTP untuk masuk dan membuka akses materi pembelajaran Anda:</p>
-                    <div style="background-color: #f3f4f6; padding: 16px; border-radius: 12px; text-align: center; margin: 20px 0;">
-                        <span style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #234B36;">${otpCode}</span>
-                    </div>
-                    <p style="color: #6b7280; font-size: 12px;">Kode ini berlaku selama 60 detik. Jangan berikan kode ini kepada siapa pun.</p>
-                </div>
-            `
-        });
+        const whatsappResult = await sendFonnteWhatsApp(
+            userExist.whatsapp,
+            `Assalamu'alaikum ${userExist.name || 'Sahabat Nuqthah'},\n\nKode OTP untuk masuk ke akun Nuqthah Learning Center Anda: *${otpCode}*\n\nKode ini berlaku selama 60 detik. Jangan berikan kode ini kepada siapa pun.`
+        );
+        if (!whatsappResult || whatsappResult.status !== true) {
+            throw new Error(whatsappResult?.detail || whatsappResult?.reason || 'Fonnte gagal mengirim pesan WhatsApp.');
+        }
 
-        res.json({ success: true, message: 'Kode OTP berhasil dikirim.' });
+        res.json({ success: true, message: 'Kode OTP berhasil dikirim ke WhatsApp terdaftar.' });
     } catch (err) {
         console.error('Error send-otp:', err);
         res.status(500).json({ success: false, error: 'Gagal mengirim kode OTP: ' + err.message });
