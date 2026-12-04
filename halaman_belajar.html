@@ -940,8 +940,7 @@
 
             <div id="otp-step-verify" class="space-y-4 hidden">
                 <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
-                    Kode OTP 6 digit telah dikirimkan ke <strong id="otp-target-email-label">-</strong>. Kode berlaku
-                    selama 60 detik.
+                    Kode OTP 6 digit telah dikirim ke WhatsApp yang terdaftar. Kode berlaku selama 60 detik.
                 </div>
                 <div>
                     <label
@@ -954,9 +953,14 @@
                     class="w-full bg-accent text-white font-bold py-3 rounded-xl text-sm hover:bg-opacity-90 transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed">
                     Verifikasi &amp; Buka Akses Materi
                 </button>
+                <button type="button" id="btn-resend-otp" onclick="requestOtpCode()"
+                    class="w-full bg-primary/10 text-primary font-bold py-2 rounded-xl text-xs disabled:opacity-60 disabled:cursor-not-allowed"
+                    disabled>
+                    Kirim ulang dalam 60 detik
+                </button>
                 <button type="button" onclick="resetOtpModalSteps()"
                     class="w-full text-xs text-gray-500 underline hover:text-gray-700 text-center block">
-                    Ganti Email atau Kirim Ulang OTP
+                    Ganti Email
                 </button>
             </div>
 
@@ -3741,6 +3745,7 @@
             document.getElementById('otp-step-email').classList.remove('hidden');
             document.getElementById('otp-step-verify').classList.add('hidden');
             document.getElementById('otp-code-input').value = '';
+            updateOtpCooldown();
         }
 
         async function handleCheckoutFormSubmit(e) {
@@ -3902,6 +3907,39 @@
         /* ================================================================
            OTP
         ================================================================ */
+        let otpCooldownUntil = 0;
+        let otpCooldownInterval = null;
+        let otpRequestInProgress = false;
+
+        function updateOtpCooldown() {
+            const secondsRemaining = Math.max(0, Math.ceil((otpCooldownUntil - Date.now()) / 1000));
+            const requestButton = document.getElementById('btn-request-otp');
+            const resendButton = document.getElementById('btn-resend-otp');
+
+            if (!otpRequestInProgress) {
+                requestButton.disabled = secondsRemaining > 0;
+                requestButton.textContent = secondsRemaining > 0
+                    ? `Kirim ulang dalam ${secondsRemaining} detik`
+                    : 'Minta Kode OTP';
+                resendButton.disabled = secondsRemaining > 0;
+                resendButton.textContent = secondsRemaining > 0
+                    ? `Kirim ulang dalam ${secondsRemaining} detik`
+                    : 'Kirim ulang kode OTP';
+            }
+
+            if (secondsRemaining === 0 && otpCooldownInterval) {
+                clearInterval(otpCooldownInterval);
+                otpCooldownInterval = null;
+            }
+        }
+
+        function startOtpCooldown() {
+            otpCooldownUntil = Date.now() + 60 * 1000;
+            if (otpCooldownInterval) clearInterval(otpCooldownInterval);
+            updateOtpCooldown();
+            otpCooldownInterval = setInterval(updateOtpCooldown, 1000);
+        }
+
         async function requestOtpCode() {
             const emailInput = document.getElementById('otp-email-input').value.trim().toLowerCase();
             const btnRequest = document.getElementById('btn-request-otp');
@@ -3910,10 +3948,13 @@
                 showToast('Silakan masukkan alamat email pendaftaran Anda.', 'warning', 'Email Kosong');
                 return;
             }
+            if (Date.now() < otpCooldownUntil || otpRequestInProgress) return;
 
+            otpRequestInProgress = true;
             btnRequest.disabled = true;
             btnRequest.innerHTML = '<span class="button-loading-skeleton mr-1" aria-hidden="true"></span> Mengirim OTP...';
 
+            let otpSent = false;
             try {
                 const res = await fetch(`${BACKEND_BASE_URL}/api/send-otp`, {
                     method: 'POST',
@@ -3926,18 +3967,18 @@
                     throw new Error(data.error || 'Gagal mengirim kode OTP.');
                 }
 
-                document.getElementById('otp-target-email-label').textContent = emailInput;
                 document.getElementById('otp-step-email').classList.add('hidden');
                 document.getElementById('otp-step-verify').classList.remove('hidden');
-
-                showToast('Kode OTP telah dikirim ke email Anda.', 'success', 'OTP Terkirim');
+                otpSent = true;
+                showToast('Kode OTP telah dikirim ke WhatsApp terdaftar.', 'success', 'OTP Terkirim');
 
             } catch (err) {
                 showToast(err.message || 'Gagal mengirim kode OTP.', 'error', 'Gagal Mengirim');
             } finally {
-                btnRequest.disabled = false;
-                btnRequest.innerHTML = 'Minta Kode OTP';
+                otpRequestInProgress = false;
+                updateOtpCooldown();
             }
+            if (otpSent) startOtpCooldown();
         }
 
         async function verifyOtpCode() {
