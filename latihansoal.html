@@ -488,7 +488,7 @@
 
             <div id="otp-step-verify" class="space-y-4 hidden">
                 <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
-                    Kode OTP 6 digit telah dikirim ke WhatsApp yang terdaftar. Kode berlaku selama 60 detik.
+                    Kode OTP 6 digit telah dikirim melalui <strong id="otp-target-channel-label">email atau WhatsApp</strong>. Kode berlaku selama 60 detik.
                 </div>
                 <div>
                     <label
@@ -1783,10 +1783,14 @@
                     throw new Error(data.error || 'Gagal mengirim kode OTP.');
                 }
 
+                const channels = Array.isArray(data.channels) && data.channels.length > 0
+                    ? data.channels.join(' dan ')
+                    : 'email atau WhatsApp';
+                document.getElementById('otp-target-channel-label').textContent = channels;
                 document.getElementById('otp-step-email').classList.add('hidden');
                 document.getElementById('otp-step-verify').classList.remove('hidden');
                 otpSent = true;
-                showToast('Kode OTP telah dikirim ke WhatsApp terdaftar.', 'success', 'OTP Terkirim');
+                showToast(data.message || `Kode OTP telah dikirim melalui ${channels}.`, 'success', 'OTP Terkirim');
 
             } catch (err) {
                 showToast(err.message || 'Gagal mengirim kode OTP.', 'error', 'Gagal Mengirim OTP');
