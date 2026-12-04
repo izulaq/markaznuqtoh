@@ -425,10 +425,9 @@ function normalizePhoneNumber(phone) {
     return clean;
 }
 
-async function sendFonnteWhatsApp(targetPhone, messageText) {
-    const token = process.env.FONNTE_TOKEN;
+async function sendFonnteWhatsApp(targetPhone, messageText, token = process.env.FONNTE_TOKEN) {
     if (!token) {
-        console.warn('[FONNTE] FONNTE_TOKEN belum diatur di Environment Variables.');
+        console.warn('[FONNTE] Token belum diatur di Environment Variables.');
         return false;
     }
 
@@ -1337,6 +1336,12 @@ app.post('/api/send-otp', async (req, res) => {
             });
         }
 
+        if (!process.env.FONNTE_OTP_TOKEN) {
+            throw new Error('Pengiriman OTP WhatsApp belum dikonfigurasi (FONNTE_OTP_TOKEN).');
+        }
+        if (!userExist.whatsapp) {
+            throw new Error('Nomor WhatsApp untuk akun ini belum tersedia.');
+        }
         if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
             throw new Error('Pengiriman email belum dikonfigurasi.');
         }
@@ -1366,6 +1371,15 @@ app.post('/api/send-otp', async (req, res) => {
                 </div>
             `
         });
+
+        const whatsappResult = await sendFonnteWhatsApp(
+            userExist.whatsapp,
+            `Assalamu'alaikum ${userExist.name || 'Sahabat Nuqthah'},\n\nKode OTP untuk masuk ke Nuqthah Learning Center: *${otpCode}*\n\nKode berlaku selama 60 detik. Jangan berikan kode ini kepada siapa pun.`,
+            process.env.FONNTE_OTP_TOKEN
+        );
+        if (!whatsappResult || whatsappResult.status !== true) {
+            throw new Error('Gagal mengirim kode OTP melalui WhatsApp.');
+        }
 
         res.json({ success: true, message: 'Kode OTP berhasil dikirim.' });
     } catch (err) {
