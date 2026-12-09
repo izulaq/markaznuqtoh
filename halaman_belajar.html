@@ -1656,6 +1656,22 @@
                 }
 
                 let pdfInfos = getCoursePdfInfos(bInfo);
+                if (isBundleCourse) {
+                    const seenFileIds = new Set(pdfInfos.map(pdfInfo => pdfInfo.fileId));
+                    bundledCourseIds.forEach(bundledCourseId => {
+                        const bundledCourse = bundledCoursesMap[bundledCourseId];
+                        if (!bundledCourse) return;
+
+                        getCoursePdfInfos(parseBundleInfo(bundledCourse)).forEach(pdfInfo => {
+                            if (seenFileIds.has(pdfInfo.fileId)) return;
+                            seenFileIds.add(pdfInfo.fileId);
+                            pdfInfos.push({
+                                ...pdfInfo,
+                                name: `${bundledCourse.title || 'Materi'} — ${pdfInfo.name || 'Modul PDF'}`
+                            });
+                        });
+                    });
+                }
                 if (!pdfInfos.length) {
                     for (const parentBundleId of parentBundleIdsContainingCurrentCourse) {
                         if (!userAccessibleCourseIds.includes(parentBundleId)) continue;
