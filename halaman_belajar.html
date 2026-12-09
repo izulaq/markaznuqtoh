@@ -1682,45 +1682,63 @@
                 }
                 const pdfSection = document.getElementById('course-pdf-section');
                 const pdfList = document.getElementById('course-pdf-list');
-                if (pdfInfos.length && isUserHasAccess) {
-                    currentCoursePdfInfos = pdfInfos;
+                const pdfViewer = document.getElementById('course-pdf-viewer');
+                if (pdfInfos.length) {
                     activeCoursePdfIndex = null;
-                    pdfList.innerHTML = pdfInfos.map((pdfInfo, index) => {
-                        const downloadParams = new URLSearchParams({
-                            fileId: pdfInfo.fileId,
-                            fileName: pdfInfo.name || 'Modul.pdf'
-                        });
-                        const downloadUrl = `${BACKEND_BASE_URL}/api/download-google-drive?${downloadParams.toString()}`;
-                        const accessibleName = escapeHtml(pdfInfo.name || `Modul PDF ${index + 1}`);
-                        return `
-                            <div class="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-gray-100 p-3">
-                                <div class="flex min-w-0 items-center gap-2">
-                                    <i class="fas fa-file-pdf text-red-600 shrink-0"></i>
-                                    <span class="min-w-0 truncate text-sm font-semibold text-gray-800" title="${accessibleName}">${accessibleName}</span>
-                                </div>
-                                <div class="flex shrink-0 items-center gap-1.5">
-                                    <button type="button" data-course-pdf-toggle="${index}" data-pdf-name="${accessibleName}"
-                                        onclick="toggleCoursePdfViewer(${index})" aria-expanded="false"
-                                        aria-label="Buka / baca ${accessibleName}" title="Buka / Baca PDF"
-                                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white">
-                                        <i class="fas fa-book-open"></i><span class="hidden sm:inline">Buka / Baca PDF</span>
-                                    </button>
-                                    <a href="${downloadUrl}" aria-label="Download ${accessibleName}" title="Download PDF"
-                                        class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white">
-                                        <i class="fas fa-download"></i><span class="hidden sm:inline">Download PDF</span>
-                                    </a>
-                                </div>
-                            </div>`;
-                    }).join('');
-                    const pdfViewer = document.getElementById('course-pdf-viewer');
                     pdfViewer.removeAttribute('src');
                     pdfViewer.classList.add('hidden');
+                    if (isUserHasAccess) {
+                        currentCoursePdfInfos = pdfInfos;
+                        pdfList.innerHTML = pdfInfos.map((pdfInfo, index) => {
+                            const downloadParams = new URLSearchParams({
+                                fileId: pdfInfo.fileId,
+                                fileName: pdfInfo.name || 'Modul.pdf'
+                            });
+                            const downloadUrl = `${BACKEND_BASE_URL}/api/download-google-drive?${downloadParams.toString()}`;
+                            const accessibleName = escapeHtml(pdfInfo.name || `Modul PDF ${index + 1}`);
+                            return `
+                                <div class="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-gray-100 p-3">
+                                    <div class="flex min-w-0 items-center gap-2">
+                                        <i class="fas fa-file-pdf text-red-600 shrink-0"></i>
+                                        <span class="min-w-0 truncate text-sm font-semibold text-gray-800" title="${accessibleName}">${accessibleName}</span>
+                                    </div>
+                                    <div class="flex shrink-0 items-center gap-1.5">
+                                        <button type="button" data-course-pdf-toggle="${index}" data-pdf-name="${accessibleName}"
+                                            onclick="toggleCoursePdfViewer(${index})" aria-expanded="false"
+                                            aria-label="Buka / baca ${accessibleName}" title="Buka / Baca PDF"
+                                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white">
+                                            <i class="fas fa-book-open"></i><span class="hidden sm:inline">Buka / Baca PDF</span>
+                                        </button>
+                                        <a href="${downloadUrl}" aria-label="Download ${accessibleName}" title="Download PDF"
+                                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-white">
+                                            <i class="fas fa-download"></i><span class="hidden sm:inline">Download PDF</span>
+                                        </a>
+                                    </div>
+                                </div>`;
+                        }).join('');
+                    } else {
+                        currentCoursePdfInfos = [];
+                        pdfList.innerHTML = `
+                            <div class="rounded-xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 text-center" role="status">
+                                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                                    <i class="fas fa-lock"></i>
+                                </div>
+                                <p class="mb-1 text-sm font-bold text-amber-800">Modul PDF Terkunci</p>
+                                <p class="mx-auto mb-4 max-w-sm text-xs leading-relaxed text-amber-700">
+                                    Buka akses penuh untuk membaca dan mengunduh ${pdfInfos.length} modul PDF ${isBundleCourse ? 'dalam paket ini' : 'materi ini'}.
+                                </p>
+                                <button type="button" onclick="handleCourseAccessClick()"
+                                    class="inline-flex items-center gap-1.5 rounded-xl bg-accent px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-opacity-90">
+                                    <i class="fas fa-unlock"></i> Buka Akses Sekarang
+                                </button>
+                            </div>`;
+                    }
                     pdfSection.classList.remove('hidden');
                 } else {
                     currentCoursePdfInfos = [];
                     activeCoursePdfIndex = null;
-                    document.getElementById('course-pdf-viewer').removeAttribute('src');
-                    document.getElementById('course-pdf-viewer').classList.add('hidden');
+                    pdfViewer.removeAttribute('src');
+                    pdfViewer.classList.add('hidden');
                     pdfList.innerHTML = '';
                     pdfSection.classList.add('hidden');
                 }
@@ -3068,7 +3086,7 @@
                         <p class="text-sm font-bold text-amber-800 mb-1">Latihan Soal Terkunci</p>
                         <p class="text-xs text-amber-700 mb-4 max-w-sm mx-auto leading-relaxed">
                             Buka akses penuh untuk mengerjakan <b>${allLoadedQuizzes.length} soal latihan interaktif</b>
-                            beserta seluruh video pembelajaran ${isBundleCourse ? 'di dalam paket ini' : 'untuk materi ini'}.
+                            serta mengakses video pembelajaran dan modul PDF ${isBundleCourse ? 'dalam paket ini' : 'materi ini'} jika tersedia.
                         </p>
                         <button id="practice-access-button" onclick="handleCourseAccessClick()"
                             class="bg-accent text-white font-bold px-6 py-2.5 rounded-xl text-xs shadow-md hover:bg-opacity-90 transition inline-flex items-center gap-1.5">
