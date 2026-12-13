@@ -1129,7 +1129,7 @@
                 isLoggedIn = Boolean(currentUser);
             } catch (err) {
                 console.error('Session error', err);
-                showToast('Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
+                showToast(err.message || 'Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
             }
         }
 
