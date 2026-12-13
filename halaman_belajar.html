@@ -1504,7 +1504,7 @@
                 currentUser = await NuqthahGoogleAuth.getCurrentUser(supabaseClient);
             } catch (error) {
                 console.error('Gagal memuat sesi Google:', error);
-                showToast('Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
+                showToast(error.message || 'Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
             }
             NuqthahGoogleAuth.watch(supabaseClient, async (user, error) => {
                 currentUser = user;
