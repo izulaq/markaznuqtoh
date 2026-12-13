@@ -142,9 +142,9 @@
                 class="text-[10px] uppercase tracking-widest bg-accent px-2.5 py-1 rounded-full font-bold hidden sm:inline">Trial
                 Kuis</span>
 
-            <button id="nav-login-btn" onclick="openOtpModal()"
+            <button id="nav-login-btn" onclick="openGoogleLoginModal()"
                 class="hidden text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-bold transition">
-                <i class="fas fa-sign-in-alt mr-1"></i> Masuk
+                <i class="fab fa-google mr-1"></i> Masuk dengan Google
             </button>
 
             <div id="user-account-badge"
@@ -289,9 +289,9 @@
                     class="w-full bg-accent text-white font-bold py-3.5 rounded-2xl shadow-md hover:bg-opacity-90 transition text-sm">
                     <i class="fas fa-user-plus mr-1"></i> Daftar &amp; Buka Akses Penuh
                 </button>
-                <button onclick="openOtpModal()"
+                <button onclick="openGoogleLoginModal()"
                     class="w-full bg-white text-primary border border-primary/30 font-bold py-3 rounded-2xl hover:bg-gray-50 transition text-sm">
-                    Sudah Punya Akun? Masuk OTP
+                    Masuk dengan Google
                 </button>
             </div>
 
@@ -403,8 +403,8 @@
             class="modal-fade bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl relative max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b pb-3">
                 <div>
-                    <h3 class="font-bold text-primary text-lg">Daftar Akun &amp; Buka Akses</h3>
-                    <p class="text-xs text-gray-500 mt-0.5">Akun ini berlaku untuk semua perangkat Anda.</p>
+                    <h3 class="font-bold text-primary text-lg">Lengkapi WhatsApp &amp; Buka Akses</h3>
+                    <p class="text-xs text-gray-500 mt-0.5">Nama dan email akun Google digunakan untuk akses materi.</p>
                 </div>
                 <button onclick="closeCheckoutModal()"
                     class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
@@ -413,26 +413,17 @@
             </div>
 
             <form id="checkout-form" onsubmit="handleCheckoutFormSubmit(event)" class="space-y-3.5">
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-700 uppercase mb-1 tracking-wider">Alamat Email
-                        Aktif</label>
-                    <input type="email" id="reg-email" required placeholder="contoh@email.com"
-                        class="w-full border border-gray-200 p-3 rounded-xl text-sm focus:outline-none focus:border-primary">
-                    <span class="text-[10px] text-gray-400 mt-1 block">Kode OTP akan dikirim ke email ini saat login di
-                        perangkat lain.</span>
-                </div>
-
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-700 uppercase mb-1 tracking-wider">Nama
-                        Lengkap</label>
-                    <input type="text" id="reg-name" required placeholder="Masukkan nama lengkap Anda"
-                        class="w-full border border-gray-200 p-3 rounded-xl text-sm focus:outline-none focus:border-primary">
+                <div class="rounded-xl border border-primary/10 bg-primary/5 p-3">
+                    <p class="mb-1 text-[10px] font-bold uppercase tracking-wider text-gray-500">Akun Google</p>
+                    <p id="checkout-google-name" class="text-sm font-bold text-gray-800"></p>
+                    <p id="checkout-google-email" class="text-xs text-gray-600"></p>
+                    <p class="mt-1 text-[10px] text-gray-500">Nama dan email mengikuti akun Google Anda.</p>
                 </div>
 
                 <div>
                     <label class="block text-[10px] font-bold text-gray-700 uppercase mb-1 tracking-wider">Nomor
                         WhatsApp</label>
-                    <input type="tel" id="reg-whatsapp" required placeholder="cth: 081234567890"
+                    <input type="tel" id="reg-whatsapp" inputmode="tel" autocomplete="tel" required placeholder="cth: 081234567890"
                         class="w-full border border-gray-200 p-3 rounded-xl text-sm focus:outline-none focus:border-primary">
                 </div>
 
@@ -447,83 +438,32 @@
                 </button>
             </form>
 
-            <div class="border-t pt-3 text-center">
-                <p class="text-xs text-gray-500">Sudah pernah mendaftar dan membayar sebelumnya?</p>
-                <button type="button" onclick="switchCheckoutToOtp()"
-                    class="text-xs font-bold text-primary underline mt-1 hover:opacity-80">
-                    Masuk Menggunakan Email &amp; Kode OTP
-                </button>
-            </div>
         </div>
     </div>
 
-    <!-- ================= MODAL OTP ================= -->
-    <div id="otp-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden"
+    <div id="google-login-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 hidden"
         style="z-index: 999996;">
-        <div
-            class="modal-fade bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl relative max-h-[92vh] overflow-y-auto">
+        <div class="modal-fade bg-white w-full max-w-md rounded-2xl p-6 space-y-4 shadow-2xl relative">
             <div class="flex items-center justify-between border-b pb-3">
                 <div>
-                    <h3 class="font-bold text-primary text-lg">Masuk ke Akun Belajar</h3>
-                    <p class="text-xs text-gray-500 mt-0.5">Gunakan email yang Anda pakai saat pendaftaran materi.</p>
+                    <h3 class="font-bold text-primary text-lg">Masuk dengan Google</h3>
+                    <p id="google-login-message" class="text-xs text-gray-500 mt-0.5">Nama dan email otomatis mengikuti akun Google Anda.</p>
                 </div>
-                <button onclick="closeOtpModal()"
+                <button onclick="closeGoogleLoginModal()"
                     class="w-8 h-8 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 shrink-0">
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-
-            <div id="otp-step-email" class="space-y-4">
-                <div>
-                    <label class="block text-[10px] font-bold text-gray-700 uppercase mb-1 tracking-wider">Email
-                        Terdaftar</label>
-                    <input type="email" id="otp-email-input" placeholder="Masukkan email pendaftaran Anda"
-                        class="w-full border border-gray-200 p-3 rounded-xl text-sm focus:outline-none focus:border-primary">
-                </div>
-                <button type="button" id="btn-request-otp" onclick="requestOtpCode()"
-                    class="w-full bg-primary text-white font-bold py-3 rounded-xl text-sm hover:bg-opacity-90 transition disabled:opacity-60 disabled:cursor-not-allowed">
-                    Minta Kode OTP
-                </button>
-            </div>
-
-            <div id="otp-step-verify" class="space-y-4 hidden">
-                <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl text-xs text-amber-800">
-                    Kode OTP 6 digit telah dikirim melalui <strong id="otp-target-channel-label">email atau WhatsApp</strong>. Kode berlaku selama 60 detik.
-                </div>
-                <div>
-                    <label
-                        class="block text-[10px] font-bold text-gray-700 uppercase mb-1 text-center tracking-wider">Masukkan
-                        6 Digit Kode OTP</label>
-                    <input type="text" id="otp-code-input" maxlength="6" placeholder="••••••" inputmode="numeric"
-                        class="w-full border border-gray-200 p-3 rounded-xl text-center tracking-[0.5em] font-bold text-lg focus:outline-none focus:border-primary">
-                </div>
-                <button type="button" id="btn-verify-otp" onclick="verifyOtpCode()"
-                    class="w-full bg-accent text-white font-bold py-3 rounded-xl text-sm hover:bg-opacity-90 transition shadow-md disabled:opacity-60 disabled:cursor-not-allowed">
-                    Verifikasi &amp; Buka Akses
-                </button>
-                <button type="button" id="btn-resend-otp" onclick="requestOtpCode()"
-                    class="w-full bg-primary/10 text-primary font-bold py-2 rounded-xl text-xs disabled:opacity-60 disabled:cursor-not-allowed"
-                    disabled>
-                    Kirim ulang dalam 60 detik
-                </button>
-                <button type="button" onclick="resetOtpModalSteps()"
-                    class="w-full text-xs text-gray-500 underline hover:text-gray-700 text-center block">
-                    Ganti Email
-                </button>
-            </div>
-
-            <div class="border-t pt-3 text-center">
-                <p class="text-xs text-gray-500">Belum punya akun atau belum membeli materi ini?</p>
-                <button type="button" onclick="switchOtpToCheckout()"
-                    class="text-xs font-bold text-accent underline mt-1 hover:opacity-80">
-                    Daftar &amp; Buka Akses Penuh Sekarang
-                </button>
-            </div>
+            <button type="button" onclick="loginWithGoogle()"
+                class="w-full bg-primary text-white font-bold py-3 rounded-xl text-sm hover:bg-primarydark transition shadow-md flex items-center justify-center gap-3">
+                <i class="fab fa-google text-lg"></i> <span id="google-login-action-label">Masuk dengan Google</span>
+            </button>
         </div>
     </div>
 
     <!-- ================= SUPABASE SDK ================= -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="google-auth.js"></script>
     <script>
         /* ================================================================
            KONFIGURASI & STATE
@@ -564,12 +504,9 @@
         let hasFullAccess = false;
 
         let currentUser = null;
+        let googleLoginForCheckout = false;
+        let quizAppReady = false;
         let pendingQuizResetContext = null;
-        try {
-            currentUser = JSON.parse(localStorage.getItem('nuqthah_current_user')) || null;
-        } catch (e) {
-            currentUser = null;
-        }
 
         /* ================================================================
            HELPER PARSE BUNDLING PAKET
@@ -956,17 +893,20 @@
             }
         }
 
-        function logoutUser() {
-            localStorage.removeItem('nuqthah_current_user');
-            Object.keys(localStorage).forEach(key => {
-                if (key.startsWith('nuqthah_access_')) {
-                    localStorage.removeItem(key);
-                }
-            });
-            currentUser = null;
-            hasFullAccess = false;
-            updateNavUserBadge();
-            showToast('Anda telah keluar dari akun pada perangkat ini.', 'info', 'Berhasil Keluar');
+        async function logoutUser() {
+            try {
+                await NuqthahGoogleAuth.signOut(supabaseClient);
+                currentUser = null;
+                hasFullAccess = false;
+                updateNavUserBadge();
+                showToast('Anda telah keluar dari akun.', 'info', 'Berhasil Keluar');
+            } catch (error) {
+                console.error('Gagal keluar dari akun Google:', error);
+                currentUser = null;
+                hasFullAccess = false;
+                updateNavUserBadge();
+                showToast('Tidak dapat keluar dari akun. Silakan coba lagi.', 'error', 'Gagal Keluar');
+            }
         }
 
         /* ================================================================
@@ -1533,11 +1473,18 @@
            MODAL: CHECKOUT / DAFTAR & BAYAR
         ================================================================ */
         function openCheckoutModal() {
-            if (currentUser) {
-                document.getElementById('reg-email').value = currentUser.email || '';
-                document.getElementById('reg-name').value = currentUser.name || '';
-                document.getElementById('reg-whatsapp').value = currentUser.whatsapp || '';
+            if (!currentUser) {
+                sessionStorage.setItem('nuqthah_resume_checkout', JSON.stringify({
+                    course_id: selectedCourseObj?.course_id || '',
+                    target_course_ids: targetCourseIds,
+                    page: `${window.location.pathname}${window.location.search}`
+                }));
+                openGoogleLoginModal(true);
+                return;
             }
+            document.getElementById('checkout-google-name').textContent = currentUser.name || '';
+            document.getElementById('checkout-google-email').textContent = currentUser.email || '';
+            document.getElementById('reg-whatsapp').value = currentUser.whatsapp || '';
             document.getElementById('modal-checkout-price').textContent = selectedCourseObj?.price || '-';
             document.getElementById('checkout-modal').classList.remove('hidden');
         }
@@ -1549,13 +1496,18 @@
         async function handleCheckoutFormSubmit(e) {
             e.preventDefault();
 
-            const email = document.getElementById('reg-email').value.trim().toLowerCase();
-            const name = document.getElementById('reg-name').value.trim();
+            if (!currentUser || !currentUser.email) {
+                closeCheckoutModal();
+                openGoogleLoginModal(true);
+                return;
+            }
+            const email = currentUser.email.trim().toLowerCase();
+            const name = currentUser.name || email.split('@')[0];
             const whatsapp = document.getElementById('reg-whatsapp').value.trim();
             const submitBtn = document.getElementById('btn-submit-checkout');
 
-            if (!email || !name || !whatsapp) {
-                showToast('Harap lengkapi semua kolom pendaftaran.', 'warning', 'Data Belum Lengkap');
+            if (whatsapp.replace(/\D/g, '').length < 9) {
+                showToast('Nomor WhatsApp wajib diisi dan minimal 9 digit angka.', 'warning', 'Nomor WhatsApp Tidak Valid');
                 return;
             }
 
@@ -1570,13 +1522,21 @@
             try {
                 const { data: savedUser, error: userErr } = await supabaseClient
                     .from('users')
-                    .upsert([{ email, name, whatsapp }], { onConflict: 'email' })
-                    .select()
+                    .update({ name, whatsapp })
+                    .eq('email', email)
+                    .select('*')
                     .single();
 
                 if (userErr) throw new Error('Gagal menyimpan data akun: ' + userErr.message);
 
-                currentUser = savedUser || { email, name, whatsapp };
+                currentUser = {
+                    id: savedUser.id,
+                    auth_id: currentUser.auth_id,
+                    email,
+                    name: savedUser.name || name,
+                    whatsapp: savedUser.whatsapp || whatsapp,
+                    avatar_url: currentUser.avatar_url || ''
+                };
                 localStorage.setItem('nuqthah_current_user', JSON.stringify(currentUser));
                 updateNavUserBadge();
 
@@ -1584,9 +1544,8 @@
 
                 if (alreadyHasAccess) {
                     closeCheckoutModal();
-                    showToast('Email ini sudah memiliki akses penuh. Silakan masuk dengan kode OTP untuk verifikasi.', 'info', 'Akses Sudah Aktif');
-                    openOtpModal();
-                    document.getElementById('otp-email-input').value = email;
+                    hasFullAccess = true;
+                    showToast('Akun Google ini sudah memiliki akses penuh ke materi.', 'success', 'Akses Sudah Aktif');
                     return;
                 }
 
@@ -1694,172 +1653,110 @@
             }
         }
 
-        /* ================================================================
-           MODAL: LOGIN OTP
-        ================================================================ */
-        function openOtpModal() {
-            resetOtpModalSteps();
-            document.getElementById('otp-modal').classList.remove('hidden');
+        function openGoogleLoginModal(forCheckout = false) {
+            googleLoginForCheckout = forCheckout;
+            document.getElementById('google-login-message').textContent = forCheckout
+                ? 'Masuk dengan Google untuk melanjutkan pembelian. Nama dan email otomatis mengikuti akun Google Anda.'
+                : 'Nama dan email otomatis mengikuti akun Google Anda.';
+            document.getElementById('google-login-action-label').textContent = forCheckout
+                ? 'Masuk dengan Google untuk Melanjutkan Pembelian'
+                : 'Masuk dengan Google';
+            document.getElementById('google-login-modal').classList.remove('hidden');
         }
 
-        function closeOtpModal() {
-            document.getElementById('otp-modal').classList.add('hidden');
+        function closeGoogleLoginModal() {
+            document.getElementById('google-login-modal').classList.add('hidden');
         }
 
-        function switchCheckoutToOtp() {
-            closeCheckoutModal();
-            openOtpModal();
-        }
-
-        function switchOtpToCheckout() {
-            closeOtpModal();
-            openCheckoutModal();
-        }
-
-        function resetOtpModalSteps() {
-            document.getElementById('otp-step-email').classList.remove('hidden');
-            document.getElementById('otp-step-verify').classList.add('hidden');
-            document.getElementById('otp-code-input').value = '';
-            updateOtpCooldown();
-        }
-
-        let otpCooldownUntil = 0;
-        let otpCooldownInterval = null;
-        let otpRequestInProgress = false;
-
-        function updateOtpCooldown() {
-            const secondsRemaining = Math.max(0, Math.ceil((otpCooldownUntil - Date.now()) / 1000));
-            const requestButton = document.getElementById('btn-request-otp');
-            const resendButton = document.getElementById('btn-resend-otp');
-
-            if (!otpRequestInProgress) {
-                requestButton.disabled = secondsRemaining > 0;
-                requestButton.textContent = secondsRemaining > 0
-                    ? `Kirim ulang dalam ${secondsRemaining} detik`
-                    : 'Minta Kode OTP';
-                resendButton.disabled = secondsRemaining > 0;
-                resendButton.textContent = secondsRemaining > 0
-                    ? `Kirim ulang dalam ${secondsRemaining} detik`
-                    : 'Kirim ulang kode OTP';
+        async function loginWithGoogle() {
+            if (googleLoginForCheckout) {
+                sessionStorage.setItem('nuqthah_resume_checkout', JSON.stringify({
+                    course_id: selectedCourseObj?.course_id || '',
+                    target_course_ids: targetCourseIds,
+                    page: `${window.location.pathname}${window.location.search}`
+                }));
             }
-
-            if (secondsRemaining === 0 && otpCooldownInterval) {
-                clearInterval(otpCooldownInterval);
-                otpCooldownInterval = null;
+            try {
+                await NuqthahGoogleAuth.signIn(supabaseClient);
+            } catch (error) {
+                console.error('Gagal memulai login Google:', error);
+                showToast(error.message || 'Tidak dapat memulai login Google.', 'error', 'Login Gagal');
             }
         }
 
-        function startOtpCooldown() {
-            otpCooldownUntil = Date.now() + 60 * 1000;
-            if (otpCooldownInterval) clearInterval(otpCooldownInterval);
-            updateOtpCooldown();
-            otpCooldownInterval = setInterval(updateOtpCooldown, 1000);
-        }
-
-        async function requestOtpCode() {
-            const emailInput = document.getElementById('otp-email-input').value.trim().toLowerCase();
-            const btnRequest = document.getElementById('btn-request-otp');
-
-            if (!emailInput) {
-                showToast('Silakan masukkan alamat email pendaftaran Anda.', 'warning', 'Email Kosong');
+        async function resumeGoogleCheckout() {
+            if (!quizAppReady || !currentUser) return;
+            const saved = sessionStorage.getItem('nuqthah_resume_checkout');
+            if (!saved) return;
+            let resume;
+            try {
+                resume = JSON.parse(saved);
+            } catch (error) {
+                console.error('Penanda checkout tidak valid:', error);
+                sessionStorage.removeItem('nuqthah_resume_checkout');
                 return;
             }
-            if (Date.now() < otpCooldownUntil || otpRequestInProgress) return;
-
-            otpRequestInProgress = true;
-            btnRequest.disabled = true;
-            btnRequest.innerHTML = '<span class="button-loading-skeleton mr-1" aria-hidden="true"></span> Mengirim OTP...';
-
-            let otpSent = false;
-            try {
-                const res = await fetch(`${BACKEND_BASE_URL}/api/send-otp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: emailInput })
-                });
-                const data = await res.json();
-
-                if (!res.ok || !data.success) {
-                    throw new Error(data.error || 'Gagal mengirim kode OTP.');
-                }
-
-                const channels = Array.isArray(data.channels) && data.channels.length > 0
-                    ? data.channels.join(' dan ')
-                    : 'email atau WhatsApp';
-                document.getElementById('otp-target-channel-label').textContent = channels;
-                document.getElementById('otp-step-email').classList.add('hidden');
-                document.getElementById('otp-step-verify').classList.remove('hidden');
-                otpSent = true;
-                showToast(data.message || `Kode OTP telah dikirim melalui ${channels}.`, 'success', 'OTP Terkirim');
-
-            } catch (err) {
-                showToast(err.message || 'Gagal mengirim kode OTP.', 'error', 'Gagal Mengirim OTP');
-            } finally {
-                otpRequestInProgress = false;
-                updateOtpCooldown();
-            }
-            if (otpSent) startOtpCooldown();
-        }
-
-        async function verifyOtpCode() {
-            const emailInput = document.getElementById('otp-email-input').value.trim().toLowerCase();
-            const codeInput = document.getElementById('otp-code-input').value.trim();
-            const btnVerify = document.getElementById('btn-verify-otp');
-
-            if (!codeInput || codeInput.length < 6) {
-                showToast('Silakan masukkan 6 digit kode OTP dengan benar.', 'warning', 'Kode OTP Tidak Valid');
+            if (resume.page !== `${window.location.pathname}${window.location.search}`) return;
+            const course = allCoursesData.find(item => String(item.course_id) === String(resume.course_id));
+            if (!course) {
+                sessionStorage.removeItem('nuqthah_resume_checkout');
+                showToast('Materi checkout tidak dapat ditemukan. Silakan pilih kembali dari katalog.', 'warning', 'Materi Tidak Ditemukan');
                 return;
             }
-
-            btnVerify.disabled = true;
-            btnVerify.innerHTML = '<span class="button-loading-skeleton mr-1" aria-hidden="true"></span> Memverifikasi...';
-
-            try {
-                const res = await fetch(`${BACKEND_BASE_URL}/api/verify-otp`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email: emailInput, code: codeInput })
-                });
-                const data = await res.json();
-
-                if (!res.ok || !data.success) {
-                    throw new Error(data.error || 'Kode OTP tidak valid.');
-                }
-
-                currentUser = data.user;
-                localStorage.setItem('nuqthah_current_user', JSON.stringify(currentUser));
-                updateNavUserBadge();
-
-                const hasAccess = await checkCourseAccess(targetCourseIds);
-                closeOtpModal();
-
-                if (hasAccess) {
-                    hasFullAccess = true;
-                    showToast(`Selamat datang kembali, ${currentUser.name || 'Siswa'}! Akses penuh Anda telah dibuka.`, 'success', 'Berhasil Masuk');
-
-                    if (currentQuestions.length > 0) {
-                        resumeQuizAfterAccess();
-                    }
-                } else {
-                    showToast(`Halo ${currentUser.name || 'Siswa'}, akun ini belum memiliki akses aktif ke materi ini. Silakan daftar & buka akses.`, 'info', 'Akses Belum Aktif');
-                    openCheckoutModal();
-                }
-
-            } catch (err) {
-                showToast(err.message || 'Kode OTP tidak valid.', 'error', 'Verifikasi Gagal');
-            } finally {
-                btnVerify.disabled = false;
-                btnVerify.innerHTML = 'Verifikasi &amp; Buka Akses';
+            sessionStorage.removeItem('nuqthah_resume_checkout');
+            selectedCourseObj = course;
+            selectedCategory = course.category;
+            selectedSubfilter = course.subfilter;
+            targetCourseIds = Array.isArray(resume.target_course_ids) && resume.target_course_ids.length
+                ? resume.target_course_ids
+                : [course.course_id];
+            selectCategory(course.category);
+            selectSubfilter(course.subfilter);
+            const select = document.getElementById('course-select');
+            if (![...select.options].some(option => option.value === String(course.course_id))) {
+                const option = document.createElement('option');
+                option.value = course.course_id;
+                option.textContent = cleanCourseTitle(course.title);
+                select.appendChild(option);
+            }
+            select.value = course.course_id;
+            const hasAccess = await checkCourseAccess(targetCourseIds);
+            if (hasAccess) {
+                hasFullAccess = true;
+                await startQuiz();
+                showToast(`Selamat datang, ${currentUser.name || currentUser.email}! Akses kuis Anda sudah aktif.`, 'success', 'Akses Aktif');
+            } else {
+                openCheckoutModal();
             }
         }
 
         /* ================================================================
            BOOTSTRAP
         ================================================================ */
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('course-select').addEventListener('change', updateStartQuizButton);
+            try {
+                currentUser = await NuqthahGoogleAuth.getCurrentUser(supabaseClient);
+            } catch (error) {
+                console.error('Gagal memuat sesi Google:', error);
+                showToast('Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
+            }
+            NuqthahGoogleAuth.watch(supabaseClient, async (user, error) => {
+                currentUser = user;
+                updateNavUserBadge();
+                if (error) showToast('Akun Google belum dapat disinkronkan.', 'error', 'Sinkronisasi Akun');
+                if (!quizAppReady) return;
+                if (user && selectedCourseObj) {
+                    hasFullAccess = await checkCourseAccess(targetCourseIds);
+                } else if (!user) {
+                    hasFullAccess = false;
+                }
+                await resumeGoogleCheckout();
+            });
             updateNavUserBadge();
-            initQuizApp();
+            await initQuizApp();
+            quizAppReady = true;
+            await resumeGoogleCheckout();
         });
     </script>
 </body>
