@@ -163,6 +163,8 @@
     <!-- ================= MAIN ================= -->
     <main class="max-w-2xl w-full mx-auto px-4 py-8 flex-grow flex flex-col justify-center">
 
+        <div id="quiz-drive-sync-status" class="hidden mb-4"></div>
+
         <!-- STEP 1: PILIH KATEGORI -->
         <div id="step-category" class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100 text-center">
             <div
@@ -466,6 +468,7 @@
     <!-- ================= SUPABASE SDK ================= -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="google-auth.js"></script>
+    <script src="quiz-drive-sync.js"></script>
     <script>
         /* ================================================================
            KONFIGURASI & STATE
@@ -609,25 +612,27 @@
             localStorage.removeItem(`nuqthah_quiz_session_start_${progressId}`);
             localStorage.removeItem(`nuqthah_quiz_wrong_${progressId}`);
 
-            if (includeHistory !== true || !currentUser?.email) return;
-            const email = currentUser.email.trim().toLowerCase();
-            const title = String(normalizedCourseTitle || '').trim().toLowerCase();
-            Object.keys(localStorage).forEach(key => {
-                const prefix = 'nuqthah_quiz_history_';
-                if (!key.startsWith(prefix) || key.slice(prefix.length).toLowerCase() !== email) return;
-                try {
-                    const records = JSON.parse(localStorage.getItem(key) || '[]');
-                    if (!Array.isArray(records)) {
-                        console.warn('Riwayat kuis tersimpan tidak valid:', key);
-                        return;
+            if (includeHistory === true && currentUser?.email) {
+                const email = currentUser.email.trim().toLowerCase();
+                const title = String(normalizedCourseTitle || '').trim().toLowerCase();
+                Object.keys(localStorage).forEach(key => {
+                    const prefix = 'nuqthah_quiz_history_';
+                    if (!key.startsWith(prefix) || key.slice(prefix.length).toLowerCase() !== email) return;
+                    try {
+                        const records = JSON.parse(localStorage.getItem(key) || '[]');
+                        if (!Array.isArray(records)) {
+                            console.warn('Riwayat kuis tersimpan tidak valid:', key);
+                            return;
+                        }
+                        localStorage.setItem(key, JSON.stringify(records.filter(record =>
+                            String(record?.courseTitle || '').trim().toLowerCase() !== title
+                        )));
+                    } catch (error) {
+                        console.warn('Riwayat kuis tersimpan tidak valid:', error);
                     }
-                    localStorage.setItem(key, JSON.stringify(records.filter(record =>
-                        String(record?.courseTitle || '').trim().toLowerCase() !== title
-                    )));
-                } catch (error) {
-                    console.warn('Riwayat kuis tersimpan tidak valid:', error);
-                }
-            });
+                });
+            }
+            NuqthahQuizDriveSync.markReset(currentUser?.email, progressId, normalizedCourseTitle, includeHistory);
         }
 
         function getQuizHistory() {
@@ -659,8 +664,10 @@
                 currentSession: Math.min(totalSessions, Math.floor(currentIndex / SOAL_PER_SESI) + 1),
                 totalCorrect: score,
                 totalAnswered: currentIndex,
-                isCompleted
+                isCompleted,
+                updatedAt: new Date().toISOString()
             }));
+            NuqthahQuizDriveSync.schedulePush(currentUser?.email, progressId);
         }
 
         function saveQuizSessionHistory(session, correct, total) {
@@ -677,6 +684,7 @@
                 date: new Date().toISOString()
             });
             localStorage.setItem(key, JSON.stringify(history));
+            NuqthahQuizDriveSync.pushNow(email);
         }
 
         function getQuestionReviewKey(question) {
@@ -707,6 +715,7 @@
             if (!wrongQuestions.some(item => item.key === key)) {
                 wrongQuestions.push({ key, question });
                 saveWrongQuestions(courseId, wrongQuestions);
+                NuqthahQuizDriveSync.schedulePush(currentUser?.email, getQuizProgressId(courseId));
             }
         }
 
@@ -715,6 +724,42 @@
             if (!courseId) return;
             const key = getQuestionReviewKey(question);
             saveWrongQuestions(courseId, getWrongQuestions(courseId).filter(item => item.key !== key));
+            NuqthahQuizDriveSync.schedulePush(currentUser?.email, getQuizProgressId(courseId));
+        }
+
+        function renderQuizDriveStatus() {
+            const container = document.getElementById('quiz-drive-sync-status');
+            if (!container) return;
+            if (!currentUser?.email) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+            const status = NuqthahQuizDriveSync.getStatus();
+            if (status === 'synced') {
+                container.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700"><i class="fas fa-cloud-check"></i>Tersinkron ke Google Drive</span>';
+            } else if (status === 'needs_reconnect') {
+                container.innerHTML = '<button type="button" onclick="reconnectQuizDrive()" class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"><i class="fas fa-rotate mr-1"></i>Sinkronkan Drive</button>';
+            } else if (status === 'syncing') {
+                container.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-[11px] font-semibold text-gray-600"><i class="fas fa-spinner fa-spin"></i>Menyinkronkan...</span>';
+            } else if (status === 'error') {
+                container.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700"><i class="fas fa-cloud-arrow-up"></i>Progres tersimpan di perangkat ini</span>';
+            } else {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+        }
+
+        async function reconnectQuizDrive() {
+            if (!currentUser?.email) return;
+            try {
+                await NuqthahGoogleAuth.reconnectDrive(supabaseClient, currentUser.email);
+            } catch (error) {
+                console.error('Gagal menghubungkan Google Drive:', error);
+                showToast(error.message || 'Tidak dapat menghubungkan Google Drive.', 'error', 'Sinkronisasi Drive');
+            }
         }
 
         function getCorrectOptionText(question) {
@@ -1743,16 +1788,18 @@
         ================================================================ */
         document.addEventListener('DOMContentLoaded', async () => {
             document.getElementById('course-select').addEventListener('change', updateStartQuizButton);
-            try {
-                currentUser = await NuqthahGoogleAuth.getCurrentUser(supabaseClient);
-            } catch (error) {
-                console.error('Gagal memuat sesi Google:', error);
-                showToast(error.message || 'Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
-            }
+            NuqthahQuizDriveSync.onStatusChange(renderQuizDriveStatus);
             NuqthahGoogleAuth.watch(supabaseClient, async (user, error) => {
                 currentUser = user;
                 updateNavUserBadge();
                 if (error) showToast('Akun Google belum dapat disinkronkan.', 'error', 'Sinkronisasi Akun');
+                if (user) {
+                    await NuqthahQuizDriveSync.syncFromDrive(user.email);
+                    updateStartQuizButton();
+                    renderQuizDriveStatus();
+                } else {
+                    renderQuizDriveStatus();
+                }
                 if (!quizAppReady) return;
                 if (user && selectedCourseObj) {
                     hasFullAccess = await checkCourseAccess(targetCourseIds);
@@ -1761,9 +1808,19 @@
                 }
                 await resumeGoogleCheckout();
             });
+            try {
+                currentUser = await NuqthahGoogleAuth.getCurrentUser(supabaseClient);
+            } catch (error) {
+                console.error('Gagal memuat sesi Google:', error);
+                showToast(error.message || 'Sesi akun belum dapat dimuat. Coba muat ulang halaman.', 'error', 'Sesi Akun');
+            }
+            if (currentUser?.email) {
+                await NuqthahQuizDriveSync.syncFromDrive(currentUser.email);
+            }
             updateNavUserBadge();
             await initQuizApp();
             quizAppReady = true;
+            updateStartQuizButton();
             await resumeGoogleCheckout();
         });
     </script>
