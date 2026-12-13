@@ -642,9 +642,12 @@
 
     <section id="quiz-evaluation-section" class="hidden bg-gray-50 border-t border-gray-100">
         <div class="max-w-screen-xl mx-auto px-4 md:px-6 py-6">
-            <div class="flex items-center gap-2 mb-4">
-                <i class="fas fa-chart-line text-primary"></i>
-                <h2 class="text-lg font-bold text-gray-800">Evaluasi Pemahaman Kuis</h2>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <i class="fas fa-chart-line text-primary"></i>
+                    <h2 class="text-lg font-bold text-gray-800">Evaluasi Pemahaman Kuis</h2>
+                </div>
+                <div id="quiz-drive-sync-status" class="hidden"></div>
             </div>
             <div id="quiz-evaluation-container"></div>
         </div>
@@ -829,6 +832,7 @@
     <!-- SUPABASE & LOGIC -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="google-auth.js"></script>
+    <script src="quiz-drive-sync.js"></script>
 
     <script>
         // ================================================================
@@ -1580,10 +1584,47 @@
             renderQuizEvaluation();
         }
 
+        function renderQuizDriveStatus() {
+            const container = document.getElementById('quiz-drive-sync-status');
+            if (!container) return;
+            if (!currentUser?.email) {
+                container.classList.add('hidden');
+                container.innerHTML = '';
+                return;
+            }
+
+            const status = NuqthahQuizDriveSync.getStatus();
+            if (status === 'synced') {
+                container.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700"><i class="fas fa-cloud"></i>Tersinkron ke Google Drive</span>';
+            } else if (status === 'needs_reconnect') {
+                container.innerHTML = '<button type="button" onclick="reconnectQuizDrive()" class="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-800 hover:bg-amber-100"><i class="fas fa-rotate mr-1"></i>Sinkronkan Google Drive</button>';
+            } else if (status === 'syncing') {
+                container.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-[11px] font-semibold text-gray-600"><i class="fas fa-spinner fa-spin"></i>Menyinkronkan...</span>';
+            } else if (status === 'error') {
+                container.innerHTML = '<span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700"><i class="fas fa-cloud-arrow-up"></i>Progres tersimpan di perangkat ini</span>';
+            } else {
+                container.innerHTML = '';
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+        }
+
+        async function reconnectQuizDrive() {
+            if (!currentUser?.email) return;
+            try {
+                await NuqthahGoogleAuth.reconnectDrive(supabaseClient, currentUser.email);
+            } catch (error) {
+                console.error('Gagal menghubungkan Google Drive:', error);
+                showToast(error.message || 'Tidak dapat menghubungkan Google Drive.', 'error', 'Sinkronisasi Drive');
+            }
+        }
+
         function renderQuizEvaluation() {
             const section = document.getElementById('quiz-evaluation-section');
             const container = document.getElementById('quiz-evaluation-container');
             if (!section || !container) return;
+            renderQuizDriveStatus();
 
             if (!isLoggedIn || !currentUser?.email) {
                 section.classList.add('hidden');
@@ -1978,18 +2019,27 @@
             const overlay = document.getElementById('page-loading-overlay');
 
             setupDashboardRefreshListeners();
-            await checkSession();
+            NuqthahQuizDriveSync.onStatusChange(renderQuizDriveStatus);
             NuqthahGoogleAuth.watch(supabaseClient, async (user, error) => {
                 currentUser = user;
                 isLoggedIn = Boolean(user);
                 updateAuthUI();
                 if (error) showToast('Akun Google belum dapat disinkronkan.', 'error', 'Sinkronisasi Akun');
+                if (user) {
+                    await NuqthahQuizDriveSync.syncFromDrive(user.email);
+                }
+                renderQuizEvaluation();
                 if (!dashboardInitialized) return;
                 await loadSavedMaterials();
                 renderCoursesToDOM();
                 renderDashboardWidgets();
                 if (user) await fetchUpcomingSchedules();
             });
+            await checkSession();
+            if (currentUser?.email) {
+                await NuqthahQuizDriveSync.syncFromDrive(currentUser.email);
+                renderQuizEvaluation();
+            }
             renderQuizEvaluation();
             await fetchDynamicCourses();
             await loadSavedMaterials(); // Di dalam fungsi ini juga memanggil fetchUpcomingSchedules
