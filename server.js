@@ -909,6 +909,7 @@ async function grantTransactionAccessSafely({ userId, userEmail, courseId, order
 app.post('/api/create-transaction', async (req, res) => {
     try {
         const { course_id, price, user_id, user_email } = req.body;
+        const userEmail = String(user_email || '').trim().toLowerCase();
         const orderId = 'NUQTHAH-' + Date.now();
         
         const cleanPrice = parseInt(String(price).replace(/[^0-9]/g, '')) || 10000;
@@ -916,7 +917,7 @@ app.post('/api/create-transaction', async (req, res) => {
         const { data: userData } = await supabaseAdmin
             .from('users')
             .select('*')
-            .eq('email', user_email)
+            .eq('email', userEmail)
             .single();
 
         const { data: courseData } = await supabaseAdmin
@@ -937,7 +938,7 @@ app.post('/api/create-transaction', async (req, res) => {
             },
             customer_details: {
                 first_name: studentName,
-                email: user_email || 'student@nuqthah.com',
+                email: userEmail || 'student@nuqthah.com',
                 phone: studentWa
             },
             callbacks: {
@@ -950,7 +951,7 @@ app.post('/api/create-transaction', async (req, res) => {
         const { error: transactionError } = await supabaseAdmin.from('transactions').insert([{
             order_id: orderId,
             user_id: user_id || userData?.id || null,
-            user_email: user_email || null,
+            user_email: userEmail || null,
             course_id: course_id,
             gross_amount: cleanPrice,
             status: 'pending',
@@ -1198,10 +1199,11 @@ app.post('/api/midtrans-notification', async (req, res) => {
             return res.status(200).json({ status: 'OK', message: 'Transaksi tidak ditemukan di DB' });
         }
 
+        const userEmail = String(trx.user_email || '').trim().toLowerCase();
         const { data: userData } = await supabaseAdmin
             .from('users')
             .select('*')
-            .eq('email', trx.user_email)
+            .eq('email', userEmail)
             .single();
 
         const { data: courseData } = await supabaseAdmin
@@ -1230,7 +1232,7 @@ app.post('/api/midtrans-notification', async (req, res) => {
 
                 await grantTransactionAccessSafely({
                     userId: trx.user_id || userData?.id || null,
-                    userEmail: trx.user_email,
+                    userEmail,
                     courseId: trx.course_id,
                     orderId
                 });
@@ -1255,13 +1257,13 @@ Pembayaran Anda telah *BERHASIL* kami terima:
 🧾 *ID Pesanan:* ${orderId}
 ✅ *Status:* LUNAS (Akses Penuh Terbuka)
 
-Seluruh sesi video pembelajaran dan kuis interaktif kini telah aktif untuk akun Anda (${trx.user_email}).
+Seluruh sesi video pembelajaran dan kuis interaktif kini telah aktif untuk akun Anda (${userEmail}).
 
 Silakan mulai belajar melalui tautan berikut:
 👉 ${learningUrl}
 ${groupLinksMessage}
 
-*(Tips: Jika Anda ingin membuka materi di perangkat atau HP lain, cukup klik tombol "Masuk Akun" di pojok kanan atas dan masukkan email Anda untuk menerima kode OTP).*
+*(Tips: Untuk membuka materi di perangkat atau HP lain, masuklah menggunakan Akun Google dengan email yang sama: ${userEmail}.)*
 
 Selamat belajar, semoga ilmunya bermanfaat dan berkah! 🌟
 *#MumtazBarengNuqthah*`;
