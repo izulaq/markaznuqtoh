@@ -187,12 +187,9 @@
 
         .video-iframe-layer {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            width: calc(100% * var(--yt-viewport-scale, 1));
-            height: calc(100% * var(--yt-viewport-scale, 1));
-            transform: translate(-50%, -50%) scale(calc(1 / var(--yt-viewport-scale, 1)));
-            transform-origin: center center;
+            top: 0;
+            left: 0;
+            transform-origin: 0 0;
             pointer-events: none !important;
         }
 
@@ -565,6 +562,15 @@
                                 <option value="1.5">1.5×</option>
                                 <option value="1.75">1.75×</option>
                                 <option value="2">2×</option>
+                            </select>
+
+                            <select id="quality-select" aria-label="Kualitas Video" title="Kualitas Video"
+                                class="w-[58px] sm:w-auto bg-primary hover:bg-primary/90 text-white text-[10px] sm:text-xs font-bold h-7 sm:h-8 px-1 sm:px-2.5 rounded-lg border border-white/20 focus:outline-none cursor-pointer">
+                                <option value="auto">Auto</option>
+                                <option value="1080">1080p</option>
+                                <option value="720">720p</option>
+                                <option value="480">480p</option>
+                                <option value="360">360p</option>
                             </select>
 
                             <button id="btn-rotate" type="button" title="Putar Layar Lanskap" aria-label="Putar Layar"
@@ -1123,6 +1129,20 @@
         let player = null;
         let activePlayerVideoId = '';
         let playerRestoreSettings = null;
+        const VIDEO_QUALITY_KEY = 'nuqthah_video_quality';
+        const VIDEO_RESOLUTIONS = {
+            '1080': { width: 1920, height: 1080 },
+            '720': { width: 1280, height: 720 },
+            '480': { width: 854, height: 480 },
+            '360': { width: 640, height: 360 }
+        };
+        const savedVideoQuality = localStorage.getItem(VIDEO_QUALITY_KEY) || 'auto';
+        let activeVideoQuality = savedVideoQuality === 'auto' ||
+            Object.prototype.hasOwnProperty.call(VIDEO_RESOLUTIONS, savedVideoQuality)
+            ? savedVideoQuality
+            : 'auto';
+        let playerResizeObserver = null;
+        let lastPlayerSize = '';
         let isYtApiReady = false;
         let pendingVideoInit = null;
         let playerHomeTop = null;
@@ -1191,6 +1211,7 @@
         const timeCurrentEl = document.getElementById('time-current');
         const timeDurationEl = document.getElementById('time-duration');
         const speedSelect = document.getElementById('speed-select');
+        const qualitySelect = document.getElementById('quality-select');
         const btnFullscreen = document.getElementById('btn-fullscreen');
         const iconFullscreen = document.getElementById('icon-fullscreen');
         const btnRotate = document.getElementById('btn-rotate');
@@ -1476,6 +1497,16 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             initializeVideoQualityGuide();
+            qualitySelect.value = activeVideoQuality;
+            localStorage.setItem(VIDEO_QUALITY_KEY, activeVideoQuality);
+            qualitySelect.addEventListener('change', event => {
+                applyVideoQuality(event.target.value);
+            });
+            if ('ResizeObserver' in window) {
+                playerResizeObserver = new ResizeObserver(syncYoutubeViewportScale);
+                playerResizeObserver.observe(playerContainer);
+            }
+            syncYoutubeViewportScale();
             updateModuleSidebarPosition();
             const learningTopNav = document.querySelector('.learning-top-nav');
             const updateLearningNavHeight = () => {
@@ -2048,36 +2079,104 @@
             return (match && match[2].length === 11) ? match[2] : url.trim();
         }
 
-        function createOrLoadYtPlayer(videoId, resumeTime = 0) {
+        function getVideoResolution() {
+            const target = VIDEO_RESOLUTIONS[activeVideoQuality];
+            if (target) return target;
+            return {
+                width: playerContainer.clientWidth || 640,
+                height: playerContainer.clientHeight || 360
+            };
+        }
+
+        function getRequestedYoutubeQuality() {
+            return {
+                '1080': 'hd1080',
+                '720': 'hd720',
+                '480': 'large',
+                '360': 'medium'
+            }[activeVideoQuality] || '';
+        }
+
+        function getVideoQualityLabel(quality) {
+            return {
+                auto: 'Otomatis',
+                '1080': '1080p HD',
+                '720': '720p HD',
+                '480': '480p',
+                '360': '360p Hemat'
+            }[quality] || 'Otomatis';
+        }
+
+        function applyVideoQuality(quality, shouldReloadPlayer = true) {
+            const nextQuality = quality === 'auto' ||
+                Object.prototype.hasOwnProperty.call(VIDEO_RESOLUTIONS, quality)
+                ? quality
+                : 'auto';
+            activeVideoQuality = nextQuality;
+            localStorage.setItem(VIDEO_QUALITY_KEY, activeVideoQuality);
+            if (qualitySelect) qualitySelect.value = activeVideoQuality;
+            syncYoutubeViewportScale();
+
+            if (shouldReloadPlayer && activePlayerVideoId && player) {
+                let currentTime = 0;
+                let wasPlaying = false;
+                let volume = 100;
+                let isMuted = false;
+                let playbackRate = 1;
+                try {
+                    currentTime = player?.getCurrentTime ? player.getCurrentTime() : 0;
+                    wasPlaying = Boolean(player?.getPlayerState &&
+                        (player.getPlayerState() === YT.PlayerState.PLAYING ||
+                            player.getPlayerState() === YT.PlayerState.BUFFERING));
+                    volume = player?.getVolume ? player.getVolume() : 100;
+                    isMuted = player?.isMuted ? player.isMuted() : false;
+                    playbackRate = player?.getPlaybackRate ? player.getPlaybackRate() : 1;
+                } catch (error) {
+                    console.warn('Pengaturan pemutar video belum dapat dibaca:', error);
+                }
+                playerRestoreSettings = { volume, isMuted, playbackRate, shouldAutoplay: wasPlaying };
+                createOrLoadYtPlayer(activePlayerVideoId, currentTime, true);
+            }
+
+            showToast(`Kualitas video diatur ke ${getVideoQualityLabel(activeVideoQuality)}.`, 'success', 'Kualitas Video');
+        }
+
+        function createOrLoadYtPlayer(videoId, resumeTime = 0, forceReload = false) {
             if (!videoId) {
                 showVideoError('ID atau URL video tidak valid.');
                 return;
             }
 
+            const { width: targetWidth, height: targetHeight } = getVideoResolution();
             syncYoutubeViewportScale();
 
-            if (player && activePlayerVideoId === videoId && typeof player.loadVideoById === 'function') {
+            if (!forceReload && player && activePlayerVideoId === videoId && typeof player.loadVideoById === 'function') {
                 const videoOptions = {
                     videoId: videoId,
                     startSeconds: resumeTime > 2 ? resumeTime : 0,
-                    suggestedQuality: 'hd1080'
+                    suggestedQuality: getRequestedYoutubeQuality() || 'default'
                 };
                 player.loadVideoById(videoOptions);
                 disablePlayerCaptions();
                 return;
             }
 
-            const shouldAutoplay = Boolean(player);
+            let shouldAutoplay = Boolean(player);
             if (player) {
-                playerRestoreSettings = {
-                    volume: player.getVolume ? player.getVolume() : 100,
-                    isMuted: player.isMuted ? player.isMuted() : false,
-                    playbackRate: player.getPlaybackRate ? player.getPlaybackRate() : 1
-                };
+                if (!playerRestoreSettings) {
+                    playerRestoreSettings = {
+                        volume: player.getVolume ? player.getVolume() : 100,
+                        isMuted: player.isMuted ? player.isMuted() : false,
+                        playbackRate: player.getPlaybackRate ? player.getPlaybackRate() : 1,
+                        shouldAutoplay: true
+                    };
+                }
+                shouldAutoplay = playerRestoreSettings.shouldAutoplay ?? shouldAutoplay;
                 const iframeLayer = document.querySelector('#nuqthah-player-container .video-iframe-layer');
                 // Reload only the YouTube iframe so extensions can reapply their video rules.
                 player.destroy();
                 player = null;
+                lastPlayerSize = '';
                 if (iframeLayer) {
                     iframeLayer.replaceChildren();
                     const playerElement = document.createElement('div');
@@ -2087,23 +2186,24 @@
             }
 
             activePlayerVideoId = videoId;
+            const playerVars = {
+                'autoplay': shouldAutoplay ? 1 : 0,
+                'controls': 0,
+                'disablekb': 1,
+                'fs': 0,
+                'rel': 0,
+                'modestbranding': 1,
+                'iv_load_policy': 3,
+                'cc_load_policy': 0,
+                'playsinline': 1,
+                'start': Math.floor(forceReload ? resumeTime : (resumeTime > 2 ? resumeTime : 0))
+            };
+            if (activeVideoQuality !== 'auto') playerVars.vq = getRequestedYoutubeQuality();
             player = new YT.Player('youtube-player', {
-                height: '100%',
-                width: '100%',
+                height: String(targetHeight),
+                width: String(targetWidth),
                 videoId: videoId,
-                playerVars: {
-                    'autoplay': shouldAutoplay ? 1 : 0,
-                    'controls': 0,
-                    'disablekb': 1,
-                    'fs': 0,
-                    'rel': 0,
-                    'modestbranding': 1,
-                    'iv_load_policy': 3,
-                    'cc_load_policy': 0,
-                    'playsinline': 1,
-                    'vq': 'hd1080',
-                    'start': Math.floor(resumeTime > 2 ? resumeTime : 0)
-                },
+                playerVars,
                 events: {
                     'onReady': onPlayerReady,
                     'onStateChange': onPlayerStateChange,
@@ -2220,17 +2320,44 @@
         }
 
         function syncYoutubeViewportScale() {
-            const playerHeight = playerContainer.getBoundingClientRect().height;
-            const scale = playerHeight > 0 && playerHeight < 1080
-                ? Math.min(5, Math.max(1, +(1080 / playerHeight).toFixed(3)))
-                : 1;
-            playerContainer.style.setProperty('--yt-viewport-scale', String(scale));
+            const containerWidth = playerContainer.clientWidth;
+            const containerHeight = playerContainer.clientHeight;
+            const iframeLayer = playerContainer.querySelector('.video-iframe-layer');
+            if (!containerWidth || !containerHeight || !iframeLayer) return;
+
+            const { width: targetWidth, height: targetHeight } = activeVideoQuality === 'auto'
+                ? { width: containerWidth, height: containerHeight }
+                : VIDEO_RESOLUTIONS[activeVideoQuality];
+            const scale = Math.min(containerWidth / targetWidth, containerHeight / targetHeight);
+            const offsetX = (containerWidth - targetWidth * scale) / 2;
+            const offsetY = (containerHeight - targetHeight * scale) / 2;
+
+            iframeLayer.style.width = `${targetWidth}px`;
+            iframeLayer.style.height = `${targetHeight}px`;
+            iframeLayer.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+            if (player && typeof player.setSize === 'function') {
+                const sizeKey = `${targetWidth}x${targetHeight}`;
+                if (sizeKey !== lastPlayerSize) {
+                    try {
+                        player.setSize(targetWidth, targetHeight);
+                        lastPlayerSize = sizeKey;
+                    } catch (error) {
+                        console.warn('Ukuran iframe YouTube belum dapat diperbarui:', error);
+                    }
+                }
+            }
         }
 
         function enforceHighestVideoQuality(targetPlayer = player) {
-            if (!targetPlayer) return;
+            if (!targetPlayer || activeVideoQuality === 'auto') return;
 
-            const qualityPriority = ['hd2160', 'hd1440', 'hd1080', 'hd720', 'large'];
+            const qualityPriorityBySelection = {
+                '1080': ['hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'],
+                '720': ['hd720', 'large', 'medium', 'small', 'tiny'],
+                '480': ['large', 'medium', 'small', 'tiny'],
+                '360': ['medium', 'small', 'tiny']
+            };
+            const qualityPriority = qualityPriorityBySelection[activeVideoQuality] || [];
             let availableQualities = [];
             try {
                 if (typeof targetPlayer.getAvailableQualityLevels === 'function') {
@@ -2240,7 +2367,9 @@
                 console.warn('Kualitas video YouTube tidak dapat diperiksa:', error);
             }
 
-            const bestQuality = qualityPriority.find(quality => availableQualities.includes(quality)) || 'hd1080';
+            const bestQuality = qualityPriority.find(quality => availableQualities.includes(quality)) ||
+                getRequestedYoutubeQuality();
+            if (!bestQuality) return;
             if (typeof targetPlayer.setPlaybackQualityRange === 'function') {
                 try {
                     targetPlayer.setPlaybackQualityRange(bestQuality, bestQuality);
@@ -2697,6 +2826,7 @@
                         try { screen.orientation.unlock(); } catch (e) { }
                     }
                 }
+                syncYoutubeViewportScale();
             });
 
             document.addEventListener('webkitfullscreenchange', () => {
@@ -2708,6 +2838,7 @@
                         try { screen.orientation.unlock(); } catch (e) { }
                     }
                 }
+                syncYoutubeViewportScale();
             });
 
             playerContainer.addEventListener('mousemove', showControls);
