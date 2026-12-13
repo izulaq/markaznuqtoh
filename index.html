@@ -728,7 +728,8 @@
         <div
             class="max-w-screen-xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-gray-400 text-xs">
             <div class="font-medium">&copy; 2026 Nuqthah Learning Center.</div>
-            <div class="flex gap-4">
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="tentang.html" class="hover:text-primary transition-colors">Tentang Nuqthah</a>
                 <a href="syarat.html" class="hover:text-primary transition-colors">Syarat & Ketentuan</a>
                 <a href="privasi.html" class="hover:text-primary transition-colors">Kebijakan Privasi</a>
             </div>
@@ -997,7 +998,9 @@
                 // Tampilan jika belum login (Tombol Masuk)
                 container.innerHTML = `
                     <button onclick="openGoogleLoginModal()" class="bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 md:px-4 md:py-1.5 rounded-lg text-[11px] md:text-sm font-bold transition-all border border-white/20 shadow-sm flex items-center gap-1.5">
-                        <i class="fab fa-google"></i> <span class="hidden sm:inline">Masuk dengan Google</span>
+                        <i class="fab fa-google"></i>
+                        <span class="sm:hidden">Google</span>
+                        <span class="hidden sm:inline">Masuk dengan Google</span>
                     </button>
                 `;
                 if (greeting) greeting.textContent = 'Tamu Nuqthah';
