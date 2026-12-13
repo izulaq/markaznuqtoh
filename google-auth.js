@@ -1,5 +1,6 @@
 (function () {
     const CURRENT_USER_KEY = 'nuqthah_current_user';
+    const DRIVE_TOKEN_KEY = 'nuqthah_google_drive_token';
 
     const OAUTH_URL_PARAMS = [
         'access_token',
@@ -43,6 +44,36 @@
         ) {
             window.history.replaceState({}, document.title, nextUrl);
         }
+    }
+
+    function saveDriveAccessToken(session) {
+        const token = session?.provider_token;
+        const email = String(session?.user?.email || '').trim().toLowerCase();
+        if (!token || !email) return;
+        localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
+            token,
+            email,
+            expiresAt: Date.now() + 50 * 60 * 1000
+        }));
+    }
+
+    function getDriveAccessToken(email) {
+        if (!email) return null;
+        try {
+            const stored = JSON.parse(localStorage.getItem(DRIVE_TOKEN_KEY) || 'null');
+            return stored &&
+                String(stored.email || '').trim().toLowerCase() === String(email).trim().toLowerCase() &&
+                Number(stored.expiresAt) > Date.now()
+                ? stored.token || null
+                : null;
+        } catch (error) {
+            console.warn('Token Google Drive tersimpan tidak valid:', error);
+            return null;
+        }
+    }
+
+    function clearDriveAccessToken() {
+        localStorage.removeItem(DRIVE_TOKEN_KEY);
     }
 
     function waitForOAuthSession(client, timeoutMs = 2000) {
@@ -176,6 +207,7 @@
             }
         }
 
+        saveDriveAccessToken(session);
         cleanOAuthUrl();
         if (!session) localStorage.removeItem(CURRENT_USER_KEY);
         return resolveGoogleUser(client, session);
@@ -187,6 +219,7 @@
             window.setTimeout(async () => {
                 try {
                     if (session) {
+                        saveDriveAccessToken(session);
                         await onChange(await resolveGoogleUser(client, session));
                     } else if (event === 'SIGNED_OUT') {
                         await onChange(null);
@@ -200,20 +233,28 @@
         return data.subscription;
     }
 
-    async function signIn(client) {
+    async function signIn(client, options = {}) {
         const redirectUrl = new URL(window.location.href);
         redirectUrl.hash = '';
         ['code', 'state', 'error', 'error_code', 'error_description'].forEach(key => {
             redirectUrl.searchParams.delete(key);
         });
+        const isReconnect = options.isReconnect === true && options.loginHint;
         const { error } = await client.auth.signInWithOAuth({
             provider: 'google',
             options: {
                 redirectTo: redirectUrl.toString(),
-                queryParams: { prompt: 'select_account' }
+                scopes: 'https://www.googleapis.com/auth/drive.appdata',
+                queryParams: isReconnect
+                    ? { login_hint: options.loginHint }
+                    : { prompt: 'select_account' }
             }
         });
         if (error) throw error;
+    }
+
+    function reconnectDrive(client, email) {
+        return signIn(client, { loginHint: email, isReconnect: true });
     }
 
     async function signOut(client) {
@@ -223,6 +264,7 @@
             error = result.error;
         } finally {
             localStorage.removeItem(CURRENT_USER_KEY);
+            clearDriveAccessToken();
             Object.keys(localStorage).forEach(key => {
                 if (key.startsWith('nuqthah_access_') || key.startsWith('nuqthah_resume_')) {
                     localStorage.removeItem(key);
@@ -238,5 +280,13 @@
         if (error) throw error;
     }
 
-    window.NuqthahGoogleAuth = { getCurrentUser, watch, signIn, signOut };
+    window.NuqthahGoogleAuth = {
+        getCurrentUser,
+        watch,
+        signIn,
+        signOut,
+        getDriveAccessToken,
+        clearDriveAccessToken,
+        reconnectDrive
+    };
 })();
