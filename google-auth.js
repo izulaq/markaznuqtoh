@@ -5,9 +5,9 @@
         const url = new URL(window.location.href);
         const originalSearch = url.search;
         const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-        const hasOAuthHash = ['access_token', 'refresh_token', 'expires_in', 'token_type', 'type', 'error', 'error_description']
+        const hasOAuthHash = ['access_token', 'refresh_token', 'expires_in', 'token_type', 'type', 'error', 'error_code', 'error_description']
             .some(key => hashParams.has(key));
-        ['code', 'state', 'error', 'error_description', 'provider_token', 'provider_refresh_token'].forEach(key => {
+        ['code', 'state', 'error', 'error_code', 'error_description', 'provider_token', 'provider_refresh_token'].forEach(key => {
             url.searchParams.delete(key);
         });
         const nextUrl = `${url.pathname}${url.search}`;
@@ -91,8 +91,19 @@
     async function getCurrentUser(client) {
         const { data, error } = await client.auth.getSession();
         if (error) throw error;
+        const callbackParams = new URLSearchParams(window.location.search);
+        const callbackHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+        const callbackErrorCode = callbackParams.get('error_code') || callbackHash.get('error_code') ||
+            callbackParams.get('error') || callbackHash.get('error');
+        const callbackError = callbackParams.get('error_description') || callbackHash.get('error_description');
         cleanOAuthUrl();
         if (!data.session) localStorage.removeItem(CURRENT_USER_KEY);
+        if (callbackErrorCode === 'unexpected_failure') {
+            throw new Error('Login Google gagal di Supabase (unexpected_failure). Periksa Google Client ID/Secret, callback URI https://idwrkzekykarxnuoaysu.supabase.co/auth/v1/callback, dan Auth Logs.');
+        }
+        if (callbackErrorCode || callbackError) {
+            throw new Error(callbackError || `Login Google gagal (${callbackErrorCode || 'OAuth error'}).`);
+        }
         return resolveGoogleUser(client, data.session);
     }
 
