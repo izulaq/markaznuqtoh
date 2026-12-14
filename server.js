@@ -12,6 +12,7 @@ const MAX_PDF_SIZE = 4 * 1024 * 1024;
 const MAX_COVER_SIZE = 3 * 1024 * 1024;
 const GDRIVE_COVER_SCRIPT_VERSION = 2;
 const OTP_TTL_MS = 60 * 1000;
+const OTP_LOGIN_ENABLED = false;
 
 app.use(cors());
 app.use(express.json({ limit: '18mb' }));
@@ -1319,6 +1320,13 @@ Jika Anda mengalami kesulitan saat melakukan pembayaran, silakan balas pesan ini
 // ================= ROUTE AUTENTIKASI & OTP (MULTI-DEVICE) =================
 
 app.post('/api/send-otp', async (req, res) => {
+    if (!OTP_LOGIN_ENABLED) {
+        return res.status(503).json({
+            success: false,
+            error: 'Login dengan kode OTP sementara dinonaktifkan. Silakan masuk dengan Google.'
+        });
+    }
+
     const { email } = req.body;
     if (!email) {
         return res.status(400).json({ success: false, error: 'Email wajib diisi.' });
@@ -1416,6 +1424,13 @@ app.post('/api/send-otp', async (req, res) => {
 });
 
 app.post('/api/verify-otp', async (req, res) => {
+    if (!OTP_LOGIN_ENABLED) {
+        return res.status(503).json({
+            success: false,
+            error: 'Login dengan kode OTP sementara dinonaktifkan. Silakan masuk dengan Google.'
+        });
+    }
+
     const { email, code } = req.body;
     if (!email || !code) {
         return res.status(400).json({ success: false, error: 'Email dan kode OTP wajib diisi.' });
