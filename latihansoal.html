@@ -8,6 +8,9 @@
     <!-- Favicon -->
     <link rel="icon" type="image/png"
         href="https://userkv.r2.mayar.id/landing-page/assets/nuqthah-kind-kingdom-2402/2ef2247a_file_0000000005ac82469e639ea2dfd71b0e.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -21,7 +24,8 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#2E5E4E',
+                        primary: '#1E4D3E',
+                        primarydark: '#15372C',
                         accent: '#C9A227',
                     }
                 }
@@ -30,6 +34,9 @@
     </script>
 
     <style>
+        body { font-family: 'Inter', sans-serif; background: #F6F7F4; color: #182420; }
+        h1, h2, h3, h4, h5, h6, button { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+        .option-btn { border-radius: 1rem; }
         /* ============ TOAST ANIMATION ============ */
         .toast-item {
             animation: toastIn .35s cubic-bezier(.21, 1.02, .73, 1) forwards;
@@ -122,7 +129,7 @@
     </style>
 </head>
 
-<body class="bg-emerald-900/5 text-gray-900 min-h-screen flex flex-col justify-between">
+<body class="text-gray-900 min-h-screen flex flex-col justify-between">
 
     <!-- ================= TOAST CONTAINER ================= -->
     <div id="toast-container" aria-live="polite"
@@ -130,8 +137,8 @@
     </div>
 
     <!-- ================= NAV ================= -->
-    <nav class="bg-primary text-white shadow-md px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
-        <a href="index.html" class="flex items-center gap-2 hover:opacity-90 font-bold text-xs sm:text-sm">
+    <nav class="sticky top-0 z-40 bg-white/95 text-[#1E4D3E] border-b border-[#E6EBE8] backdrop-blur shadow-sm px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+        <a href="index.html" class="flex min-w-0 items-center gap-2 text-[#1E4D3E] hover:text-[#15372C] font-bold text-xs sm:text-sm">
             <i class="fas fa-arrow-left"></i>
             <span class="hidden sm:inline">Kembali ke Materi</span>
             <span class="sm:hidden">Materi</span>
@@ -139,22 +146,22 @@
 
         <div class="flex items-center gap-2">
             <span
-                class="text-[10px] uppercase tracking-widest bg-accent px-2.5 py-1 rounded-full font-bold hidden sm:inline">Trial
+                class="text-[10px] uppercase tracking-widest bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full font-bold hidden sm:inline">Trial
                 Kuis</span>
 
             <button id="nav-login-btn" onclick="openGoogleLoginModal()"
-                class="hidden text-[11px] bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-full font-bold transition">
+                class="hidden text-[11px] bg-primary hover:bg-primarydark text-white px-3 py-1.5 rounded-xl font-bold transition">
                 <i class="fab fa-google mr-1"></i>
                 <span class="sm:hidden">Google</span>
                 <span class="hidden sm:inline">Masuk dengan Google</span>
             </button>
 
             <div id="user-account-badge"
-                class="hidden items-center gap-1.5 text-[11px] bg-white/10 px-2.5 py-1.5 rounded-full font-semibold border border-white/15">
-                <i class="fas fa-user-check text-emerald-300"></i>
+                class="hidden items-center gap-1.5 text-[11px] bg-[#EAF2EF] text-[#1E4D3E] px-2.5 py-1.5 rounded-full font-semibold border border-[#D8E2DD]">
+                <i class="fas fa-user-check text-emerald-700"></i>
                 <span id="nav-user-email" class="max-w-[90px] sm:max-w-[160px] truncate">-</span>
                 <button onclick="logoutUser()"
-                    class="text-red-300 hover:text-red-200 underline ml-0.5 font-bold">Keluar</button>
+                    class="text-red-600 hover:text-red-700 underline ml-0.5 font-bold">Keluar</button>
             </div>
         </div>
 
