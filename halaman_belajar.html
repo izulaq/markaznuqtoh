@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Ruang Belajar - Nuqthah Learning Center</title>
-    <meta name="theme-color" content="#0F4A3A">
+    <meta name="theme-color" content="#1E4D3E">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <!-- Favicon -->
@@ -15,6 +16,9 @@
         href="https://userkv.r2.mayar.id/landing-page/assets/nuqthah-kind-kingdom-2402/2ef2247a_file_0000000005ac82469e639ea2dfd71b0e.png">
     <link rel="manifest" href="./manifest.json">
     <script src="./pwa-install.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -27,7 +31,8 @@
             theme: {
                 extend: {
                     colors: {
-                        primary: '#234B36',
+                        primary: '#1E4D3E',
+                        primarydark: '#15372C',
                         accent: '#C9A227'
                     }
                 }
@@ -35,6 +40,16 @@
         }
     </script>
     <style>
+        body { font-family: 'Inter', sans-serif; background: #F6F7F4; color: #182420; }
+        h1, h2, h3, h4, h5, h6, button { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+        #nuqthah-player-container {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            min-height: 200px;
+            background: #000;
+            overflow: hidden;
+        }
         #access-loading-overlay {
             position: fixed;
             inset: 0;
@@ -55,7 +70,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            background: #234b36;
+            background: #1e4d3e;
         }
 
         .access-skeleton-main {
@@ -143,8 +158,9 @@
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
+            min-height: 200px;
             background-color: #000;
-            border-radius: 1rem;
+            border-radius: 0;
             overflow: hidden;
             user-select: none;
             -webkit-user-select: none;
@@ -187,18 +203,22 @@
 
         .video-iframe-layer {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
             transform: none;
             transform-origin: 0 0;
             pointer-events: none !important;
         }
 
         .video-iframe-layer iframe {
-            width: 100%;
-            height: 100%;
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            max-width: none !important;
+            max-height: none !important;
+            display: block;
             border: 0;
             pointer-events: none !important;
         }
@@ -206,16 +226,30 @@
         .custom-range {
             -webkit-appearance: none;
             appearance: none;
-            background: rgba(255, 255, 255, 0.25);
-            height: 6px;
+            background: transparent;
+            height: 22px;
             border-radius: 999px;
             cursor: pointer;
             outline: none;
-            transition: height 0.15s ease;
         }
 
-        .custom-range:hover {
-            height: 8px;
+        .custom-range::-webkit-slider-runnable-track {
+            height: 4px;
+            background: transparent;
+        }
+
+        .custom-range::-moz-range-track {
+            height: 4px;
+            background: transparent;
+        }
+
+        .custom-range::-moz-range-progress {
+            height: 4px;
+            background: transparent;
+        }
+
+        #progress-slider {
+            background: transparent !important;
         }
 
         .custom-range::-webkit-slider-thumb {
@@ -225,10 +259,11 @@
             height: 14px;
             border-radius: 50%;
             background: #ffffff;
-            border: 2px solid #234B36;
+            border: 2px solid #1E4D3E;
             cursor: pointer;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
             transition: transform 0.15s ease;
+            margin-top: -5px;
         }
 
         .custom-range::-webkit-slider-thumb:hover {
@@ -240,7 +275,7 @@
             height: 14px;
             border-radius: 50%;
             background: #ffffff;
-            border: 2px solid #234B36;
+            border: 2px solid #1E4D3E;
             cursor: pointer;
             box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
             transition: transform 0.15s ease;
@@ -250,10 +285,42 @@
             transition: opacity 0.3s ease, transform 0.3s ease;
         }
 
+        .player-center-controls {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .player-settings-menu {
+            max-height: min(70vh, 26rem);
+            overflow-y: auto;
+        }
+
+        .player-progress-track {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        #module-watch-progress-bar,
+        #module-completion-progress-bar,
+        #player-buffer-progress,
+        #player-played-progress {
+            transition: width 0.2s ease;
+        }
+
         .controls-hidden .player-controls-bar {
             opacity: 0;
             transform: translateY(10px);
             pointer-events: none;
+        }
+
+        .controls-hidden .player-center-controls {
+            opacity: 0;
+            transform: scale(0.96);
+            pointer-events: none;
+        }
+
+        .controls-hidden .player-center-controls,
+        .controls-hidden .player-center-controls * {
+            pointer-events: none !important;
         }
 
         .controls-hidden {
@@ -271,6 +338,13 @@
             width: 100%;
         }
 
+        @media (max-width: 639px) {
+            #learning-player-card {
+                margin-left: -0.75rem;
+                margin-right: -0.75rem;
+            }
+        }
+
         .learning-top-nav {
             position: sticky;
             top: 0;
@@ -284,9 +358,10 @@
                 left: auto !important;
                 right: 1rem !important;
                 bottom: 1rem !important;
-                width: min(360px, 32vw) !important;
+                width: clamp(360px, 32vw, 420px) !important;
                 height: auto !important;
                 aspect-ratio: 16 / 9 !important;
+                min-height: 200px !important;
                 z-index: 99990 !important;
                 border-radius: 0.75rem !important;
                 box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
@@ -370,7 +445,7 @@
     </style>
 </head>
 
-<body class="bg-gray-50 text-gray-900 font-sans">
+<body class="min-h-screen text-[#182420]">
 
     <div id="access-loading-overlay" role="status" aria-label="Memuat status akses">
         <div class="access-skeleton-nav">
@@ -413,33 +488,34 @@
 
     <!-- Top Navigation -->
     <nav
-        class="learning-top-nav bg-primary text-white px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-2 shadow-md">
-        <a href="index.html" class="flex items-center gap-2 font-bold text-xs sm:text-sm hover:opacity-90">
-            <i class="fas fa-arrow-left"></i> Kembali ke Katalog Materi
+        class="learning-top-nav sticky top-0 z-50 h-14 bg-white/95 text-[#1E4D3E] border-b border-[#E6EBE8] backdrop-blur px-3 sm:px-6 flex items-center justify-between gap-2 shadow-sm">
+        <a href="index.html" class="flex min-w-0 flex-1 items-center gap-2 font-bold text-xs sm:text-sm text-[#1E4D3E] hover:text-[#15372C]">
+            <i class="fas fa-arrow-left shrink-0"></i>
+            <span class="sm:hidden">Kembali</span>
+            <span class="hidden sm:inline">Kembali ke Katalog</span>
         </a>
 
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <div id="user-status-badge"
+                class="max-w-[92px] truncate text-[10px] sm:text-xs bg-emerald-50 text-[#1E4D3E] px-2 py-1.5 sm:px-3 rounded-full font-bold border border-[#D8E2DD]">
+                <span class="access-skeleton-bar inline-block h-3 w-14 rounded align-middle"
+                    aria-label="Memuat status akses"></span>
+            </div>
+
             <button id="nav-login-btn" onclick="openGoogleLoginModal()"
-                class="hidden text-[11px] sm:text-xs bg-accent hover:bg-opacity-90 text-white px-3 py-1.5 rounded-full font-bold transition shadow-sm">
+                class="hidden text-[10px] sm:text-xs bg-primary hover:bg-primarydark text-white px-2.5 sm:px-3 py-1.5 rounded-xl font-bold transition shadow-sm">
                 <i class="fab fa-google mr-1"></i>
-                <span class="sm:hidden">Google</span>
-                <span class="hidden sm:inline">Masuk dengan Google</span>
+                <span>Masuk</span>
             </button>
 
             <div id="user-account-badge"
-                class="hidden items-center gap-2 text-[11px] sm:text-xs bg-white/10 px-3 py-1.5 rounded-full font-semibold border border-white/15">
-                <i class="fas fa-user-check text-emerald-300"></i>
-                <span id="nav-user-email" class="max-w-[120px] sm:max-w-[180px] truncate">-</span>
-                <button onclick="logoutUser()" title="Keluar dari Akun"
-                    class="text-red-300 hover:text-red-200 underline ml-1 font-bold">
+                class="hidden items-center gap-1.5 text-[10px] sm:text-xs bg-[#EAF2EF] text-[#1E4D3E] px-2.5 py-1.5 rounded-full font-semibold border border-[#D8E2DD]">
+                <i class="fas fa-user-check text-emerald-700"></i>
+                <span id="nav-user-email" class="hidden max-w-[100px] truncate md:inline">-</span>
+                <button type="button" onclick="logoutUser()" title="Keluar dari Akun"
+                    class="text-[#1E4D3E] hover:text-[#15372C] font-bold">
                     Keluar
                 </button>
-            </div>
-
-            <div id="user-status-badge"
-                class="text-[11px] sm:text-xs bg-white/10 px-3 py-1.5 rounded-full font-semibold">
-                <span class="access-skeleton-bar inline-block h-3 w-24 rounded align-middle"
-                    aria-label="Memuat status akses"></span>
             </div>
         </div>
     </nav>
@@ -447,55 +523,41 @@
     <!-- Main Container -->
     <main id="learning-layout" class="max-w-6xl mx-auto p-3 sm:p-4 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        <!-- Kolom Kiri -->
         <div id="course-content-column" class="lg:col-span-2 space-y-6">
 
-            <!-- Judul Modul Sesi -->
-            <div
-                class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Sesi Pembelajaran
-                            Aktif</span>
-                        <span id="current-module-subject-badge"
-                            class="hidden text-[10px] bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md font-bold truncate max-w-[200px]"></span>
-                    </div>
-                    <h2 id="current-module-title" class="text-base sm:text-lg font-bold text-primary truncate mt-0.5">
-                        <span class="access-skeleton-bar inline-block h-4 w-40 max-w-full rounded align-middle"
-                            aria-label="Memuat judul sesi"></span>
-                    </h2>
-                </div>
-                <div class="bg-primary/10 text-primary px-3 py-1 rounded-lg text-xs font-bold shrink-0"
-                    id="current-module-badge">
-                    Sesi #1
-                </div>
-            </div>
-
-            <!-- CUSTOM VIDEO PLAYER -->
-            <div id="nuqthah-player-container" class="nuqthah-player-wrapper shadow-lg group">
+            <section id="learning-player-card" class="overflow-hidden rounded-2xl border border-[#E6EBE8] bg-white shadow-sm">
+            <div id="nuqthah-player-container" class="nuqthah-player-wrapper group">
 
                 <div class="video-iframe-layer">
                     <div id="youtube-player"></div>
-                </div>
-
-                <div
-                    class="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 bg-black/60 backdrop-blur-md px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full text-white text-[10px] sm:text-xs font-bold border border-white/10 pointer-events-none flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Nuqthah Learning
                 </div>
 
                 <div id="video-click-area"
                     class="absolute inset-0 z-10 flex items-center justify-center cursor-pointer">
 
                     <div id="player-loader"
-                        class="hidden flex-col items-center gap-2 bg-black/60 p-4 rounded-2xl backdrop-blur-sm">
+                        class="hidden flex-col items-center gap-2 rounded-2xl bg-black/60 p-4 backdrop-blur-sm">
                         <span class="access-skeleton-bar-dark h-3 w-28 rounded" aria-hidden="true"></span>
                         <span class="sr-only">Memuat video...</span>
                     </div>
 
-                    <button id="center-play-btn" type="button" aria-label="Putar Video"
-                        class="w-14 h-14 sm:w-16 sm:h-16 md:w-20 md:h-20 rounded-full bg-primary/95 text-white flex items-center justify-center shadow-2xl border-2 border-white/20 transform transition duration-200 hover:scale-110">
-                        <i class="fas fa-play text-xl sm:text-2xl md:text-3xl ml-1"></i>
-                    </button>
+                    <div id="player-center-controls"
+                        class="player-center-controls pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+                        <div class="flex items-center justify-center gap-5 sm:gap-7">
+                            <button id="btn-center-back" type="button" title="Mundur 10 detik"
+                                class="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/75 sm:h-12 sm:w-12">
+                                <span class="flex flex-col items-center leading-none"><i class="fas fa-rotate-left text-xs"></i><span class="mt-0.5 text-[9px] font-bold">10</span></span>
+                            </button>
+                            <button id="center-play-btn" type="button" aria-label="Putar Video"
+                                class="pointer-events-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-white/25 bg-[#1E4D3E]/95 text-white shadow-xl transition hover:bg-[#15372C] sm:h-16 sm:w-16">
+                                <i id="icon-center-play" class="fas fa-play ml-0.5 text-xl sm:text-2xl"></i>
+                            </button>
+                            <button id="btn-center-forward" type="button" title="Maju 10 detik"
+                                class="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-sm transition hover:bg-black/75 sm:h-12 sm:w-12">
+                                <span class="flex flex-col items-center leading-none"><i class="fas fa-rotate-right text-xs"></i><span class="mt-0.5 text-[9px] font-bold">10</span></span>
+                            </button>
+                        </div>
+                    </div>
 
                     <div id="player-error"
                         class="hidden flex-col items-center justify-center text-center p-6 bg-black/90 inset-0 absolute z-30">
@@ -511,75 +573,152 @@
                 </div>
 
                 <div id="player-controls"
-                    class="player-controls-bar absolute bottom-0 left-0 right-0 z-20 bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-6 pb-2 sm:pb-3 px-2 sm:px-4 flex flex-col gap-1.5 sm:gap-2.5">
+                    class="player-controls-bar absolute bottom-0 left-0 right-0 z-20 flex flex-col gap-1 bg-gradient-to-t from-black/95 via-black/70 to-transparent px-3 pt-8 pb-2.5 sm:px-4">
 
-                    <div class="w-full flex items-center">
+                    <div class="relative flex h-5 w-full items-center">
+                        <div class="player-progress-track absolute left-0 right-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full">
+                            <div id="player-buffer-progress" class="absolute inset-y-0 left-0 bg-white/70" style="width:0%"></div>
+                            <div id="player-played-progress" class="absolute inset-y-0 left-0 bg-[#C9A227]" style="width:0%"></div>
+                        </div>
                         <input id="progress-slider" type="range" min="0" max="100" step="0.1" value="0"
-                            aria-label="Timeline Video" class="custom-range w-full"
-                            style="background: linear-gradient(to right, #234B36 0%, rgba(255,255,255,0.25) 0%);">
+                            aria-label="Timeline Video" class="custom-range relative z-10 w-full">
                     </div>
 
-                    <div class="flex items-center justify-between text-white w-full gap-1 sm:gap-2">
-
-                        <div class="flex items-center gap-0.5 sm:gap-2 min-w-0 flex-1 overflow-hidden">
+                    <div class="flex w-full items-center justify-between gap-1.5 text-white sm:gap-2">
+                        <div class="flex min-w-0 flex-1 items-center gap-0.5 sm:gap-1">
 
                             <button id="btn-play-pause" type="button" title="Putar / Jeda (Spasi)"
-                                class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg hover:bg-white/15 active:bg-white/25 flex items-center justify-center transition">
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition hover:bg-white/15 active:bg-white/25 sm:h-9 sm:w-9">
                                 <i id="icon-play-pause" class="fas fa-play text-xs sm:text-sm"></i>
                             </button>
 
                             <button id="btn-skip-back" type="button" title="Mundur 10 Detik (Panah Kiri)"
-                                class="px-1.5 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg hover:bg-white/15 active:bg-white/25 flex items-center justify-center transition text-[10px] sm:text-xs font-bold">
+                                class="flex h-8 shrink-0 items-center justify-center rounded-lg px-1.5 text-[10px] font-bold transition hover:bg-white/15 active:bg-white/25 sm:h-9 sm:w-9 sm:text-xs">
                                 <i class="fas fa-undo-alt mr-0.5"></i>10
                             </button>
 
                             <button id="btn-skip-forward" type="button" title="Maju 10 Detik (Panah Kanan)"
-                                class="px-1.5 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg hover:bg-white/15 active:bg-white/25 flex items-center justify-center transition text-[10px] sm:text-xs font-bold">
+                                class="flex h-8 shrink-0 items-center justify-center rounded-lg px-1.5 text-[10px] font-bold transition hover:bg-white/15 active:bg-white/25 sm:h-9 sm:w-9 sm:text-xs">
                                 10<i class="fas fa-redo-alt ml-0.5"></i>
                             </button>
 
-                            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-                                <button id="btn-mute" type="button" title="Suara / Bisu (M)"
-                                    class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg hover:bg-white/15 active:bg-white/25 flex items-center justify-center transition">
-                                    <i id="icon-volume" class="fas fa-volume-up text-xs sm:text-sm"></i>
-                                </button>
-                                <input id="volume-slider" type="range" min="0" max="100" value="100"
-                                    aria-label="Volume Suara" class="custom-range hidden sm:block w-14 md:w-20"
-                                    style="background: linear-gradient(to right, #234B36 100%, rgba(255,255,255,0.25) 100%);">
-                            </div>
-
-                            <div class="text-[10px] sm:text-xs font-mono text-gray-200 ml-0.5 sm:ml-1 truncate">
+                            <div class="ml-1 truncate font-mono text-[10px] tabular-nums text-gray-200 sm:ml-2 sm:text-xs">
                                 <span id="time-current">00:00</span> <span class="text-gray-400">/</span> <span
                                     id="time-duration">00:00</span>
                             </div>
                         </div>
 
-                        <div class="flex items-center gap-1 sm:gap-2 shrink-0 ml-1">
-
-                            <select id="speed-select" aria-label="Kecepatan Putar" title="Kecepatan Putar"
-                                class="bg-primary hover:bg-primary/90 text-white text-[10px] sm:text-xs font-bold h-7 sm:h-8 px-1.5 sm:px-2.5 rounded-lg border border-white/20 focus:outline-none cursor-pointer">
-                                <option value="0.5">0.5×</option>
-                                <option value="0.75">0.75×</option>
-                                <option value="1" selected>1×</option>
-                                <option value="1.25">1.25×</option>
-                                <option value="1.5">1.5×</option>
-                                <option value="1.75">1.75×</option>
-                                <option value="2">2×</option>
-                            </select>
+                        <div class="ml-1 flex shrink-0 items-center gap-1 sm:gap-1.5">
+                            <div class="relative">
+                                <div id="player-settings-menu"
+                                    class="player-settings-menu hidden absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl border border-white/15 bg-[#111713]/95 p-3 text-white shadow-2xl backdrop-blur-md">
+                                    <label for="speed-select" class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-white/65">Kecepatan Putar</label>
+                                    <select id="speed-select" aria-label="Kecepatan Putar"
+                                        class="mb-3 w-full rounded-lg border border-white/15 bg-[#1E4D3E] px-2.5 py-2 text-xs font-bold text-white focus:outline-none">
+                                        <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+                                    </select>
+                                    <div class="mb-3 rounded-lg bg-white/10 px-2.5 py-2">
+                                        <p class="text-[9px] font-bold uppercase tracking-wide text-white/55">Kualitas Video</p>
+                                        <p id="player-quality-label" class="mt-0.5 text-xs font-semibold">Otomatis · Menunggu video</p>
+                                    </div>
+                                    <a href="#video-quality-help-button" class="mb-3 block text-[10px] font-semibold text-amber-300 underline underline-offset-2">Video buram? Buka panduan kualitas</a>
+                                    <div class="border-t border-white/15 pt-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-[10px] font-bold uppercase tracking-wide text-white/65">Suara</span>
+                                            <button id="btn-mute" type="button" title="Suara / Bisu (M)" aria-label="Bisu"
+                                                class="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 transition hover:bg-white/20">
+                                                <i id="icon-volume" class="fas fa-volume-up text-xs"></i>
+                                            </button>
+                                        </div>
+                                        <input id="volume-slider" type="range" min="0" max="100" value="100"
+                                            aria-label="Volume Suara" class="custom-range mt-1 h-6 w-full">
+                                        <p id="ios-volume-note" class="hidden mt-1 text-[10px] leading-relaxed text-white/65">Di iPhone/iPad, volume mengikuti tombol fisik perangkat.</p>
+                                    </div>
+                                </div>
+                                <button id="btn-settings" type="button" aria-label="Pengaturan pemutar" aria-expanded="false" title="Pengaturan"
+                                    class="flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-white/10 transition hover:bg-white/20 sm:h-9 sm:w-9">
+                                    <i class="fas fa-cog text-xs sm:text-sm"></i>
+                                </button>
+                            </div>
 
                             <button id="btn-rotate" type="button" title="Putar Layar Lanskap" aria-label="Putar Layar"
-                                class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center transition border border-white/20">
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 transition hover:bg-white/20 active:bg-white/30 sm:h-9 sm:w-9">
                                 <i class="fas fa-mobile-alt fa-rotate-90 text-xs sm:text-sm"></i>
                             </button>
 
                             <button id="btn-fullscreen" type="button" title="Layar Penuh (F)" aria-label="Layar Penuh"
-                                class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-lg bg-white/10 hover:bg-white/20 active:bg-white/30 flex items-center justify-center transition border border-white/20">
+                                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 transition hover:bg-white/20 active:bg-white/30 sm:h-9 sm:w-9">
                                 <i id="icon-fullscreen" class="fas fa-expand text-xs sm:text-sm"></i>
                             </button>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <div class="space-y-4 p-4 sm:p-6">
+                <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="min-w-0">
+                        <div class="mb-1.5 flex flex-wrap items-center gap-2">
+                            <span id="current-module-badge" class="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#B08B1B]">SESI KE-1 DARI 1</span>
+                            <span id="current-module-subject-badge" class="hidden max-w-full truncate rounded-md bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800"></span>
+                        </div>
+                        <h2 id="current-module-title" class="text-lg font-extrabold leading-snug text-[#182420] sm:text-xl">
+                            <span class="access-skeleton-bar inline-block h-5 w-40 max-w-full rounded align-middle" aria-label="Memuat judul sesi"></span>
+                        </h2>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                        <button id="btn-previous-module" type="button" onclick="navigateModule(-1)"
+                            class="rounded-xl border border-[#D8E2DD] bg-white px-3 py-2 text-xs font-bold text-[#1E4D3E] transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-40">
+                            <i class="fas fa-chevron-left mr-1"></i>Sebelumnya
+                        </button>
+                        <button id="btn-next-module" type="button" onclick="navigateModule(1)"
+                            class="rounded-xl bg-[#1E4D3E] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#15372C] disabled:cursor-not-allowed disabled:opacity-40">
+                            Selanjutnya<i class="fas fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="h-px bg-[#E6EBE8]"></div>
+
+                <div>
+                    <div class="mb-2 flex flex-wrap items-center gap-2">
+                        <span id="course-category-badge" class="rounded-lg bg-emerald-50 px-3 py-1 text-xs font-bold uppercase text-[#1E4D3E]">Kategori</span>
+                        <span id="course-bundle-badge" class="hidden rounded-lg border border-amber-200 bg-amber-100 px-3 py-1 text-xs font-bold uppercase text-amber-800">
+                            <i class="fas fa-boxes-stacked mr-1"></i>Paket Bundling
+                        </span>
+                    </div>
+                    <h1 id="course-title" class="text-xl font-extrabold text-[#182420] sm:text-2xl">
+                        <span class="access-skeleton-bar inline-block h-6 w-56 max-w-full rounded align-middle" aria-label="Memuat judul materi"></span>
+                    </h1>
+                    <p class="mt-1 text-sm text-[#556560]">Pengajar: <span id="course-instructor" class="font-semibold text-[#1E4D3E]">-</span></p>
+                </div>
+
+                <div class="rounded-xl border border-[#E6EBE8] bg-[#F8FAF8] p-3.5">
+                    <div class="mb-2 flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-[#34443D]">Progres Menonton Sesi</span>
+                        <span id="module-watch-progress-label" class="text-xs font-extrabold tabular-nums text-[#1E4D3E]">0%</span>
+                    </div>
+                    <div class="h-2 overflow-hidden rounded-full bg-[#E3E9E5]">
+                        <div id="module-watch-progress-bar" class="h-full rounded-full bg-[#1E4D3E]" style="width:0%"></div>
+                    </div>
+                    <p id="current-module-description" class="mt-3 hidden text-sm leading-relaxed text-[#556560]"></p>
+                    <p id="course-facility" class="mt-3 text-sm leading-relaxed text-[#556560]">-</p>
+                </div>
+
+                <div id="bundle-included-container" class="hidden space-y-2.5 rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                    <div class="flex items-center gap-1.5 text-xs font-bold uppercase text-amber-900">
+                        <i class="fas fa-layer-group text-accent"></i>Daftar Materi yang Termasuk dalam Paket Ini:
+                    </div>
+                    <div id="bundle-included-list" class="grid grid-cols-1 gap-2 sm:grid-cols-2"></div>
+                </div>
+
+                <button id="btn-complete-session" type="button" onclick="toggleCurrentModuleCompletion()"
+                    class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#1E4D3E] bg-white px-4 py-3 text-sm font-bold text-[#1E4D3E] transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                    <i id="icon-complete-session" class="far fa-circle-check"></i>
+                    <span id="complete-session-label">Tandai Sesi Selesai</span>
+                </button>
+            </div>
+            </section>
 
             <section class="overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50 shadow-sm">
                 <button id="video-quality-help-button" type="button" aria-expanded="false"
@@ -687,50 +826,6 @@
                 </div>
             </div>
 
-            <!-- Detail Materi & Pengajar -->
-            <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 space-y-4">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span id="course-category-badge"
-                            class="text-xs font-bold text-primary bg-emerald-50 px-3 py-1 rounded-lg uppercase">Kategori</span>
-                        <span id="course-bundle-badge"
-                            class="hidden text-xs font-bold text-amber-800 bg-amber-100 border border-amber-200 px-3 py-1 rounded-lg uppercase">
-                            <i class="fas fa-boxes-stacked mr-1"></i> Paket Bundling
-                        </span>
-                    </div>
-                    <h1 id="course-title" class="text-2xl font-bold text-gray-900 mt-2">
-                        <span class="access-skeleton-bar inline-block h-6 w-56 max-w-full rounded align-middle"
-                            aria-label="Memuat judul materi"></span>
-                    </h1>
-                </div>
-
-                <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
-                    <div
-                        class="w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xl shrink-0">
-                        <i class="fas fa-chalkboard-teacher"></i>
-                    </div>
-                    <div>
-                        <span class="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">Pengajar Utama
-                            (Asatidzah)</span>
-                        <h4 id="course-instructor" class="font-bold text-gray-800 text-base">-</h4>
-                    </div>
-                </div>
-
-                <!-- Daftar Materi di Dalam Paket (Muncul otomatis jika materi adalah Paket Bundling) -->
-                <div id="bundle-included-container"
-                    class="hidden p-4 bg-amber-50/60 border border-amber-200 rounded-xl space-y-2.5">
-                    <div class="text-xs font-bold text-amber-900 uppercase flex items-center gap-1.5">
-                        <i class="fas fa-layer-group text-accent"></i> Daftar Materi yang Termasuk dalam Paket Ini:
-                    </div>
-                    <div id="bundle-included-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-                </div>
-
-                <div>
-                    <h3 class="font-bold text-sm text-gray-700 uppercase mb-1">Deskripsi &amp; Fasilitas</h3>
-                    <p id="course-facility" class="text-sm text-gray-600 leading-relaxed">-</p>
-                </div>
-            </div>
-
             <section id="course-pdf-section"
                 class="hidden bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100 space-y-3">
                 <h3 class="font-bold text-gray-800"><i class="fas fa-file-pdf text-red-600 mr-2"></i>Modul PDF</h3>
@@ -817,6 +912,17 @@
                     <span id="total-modules-badge"
                         class="text-[10px] bg-primary/10 text-primary px-2.5 py-0.5 rounded-full font-bold shrink-0">0
                         Sesi</span>
+                </div>
+            </div>
+
+            <div class="rounded-xl border border-[#E6EBE8] bg-[#F8FAF8] p-3.5">
+                <div class="mb-2 flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-bold text-[#34443D]">Progres Belajar Materi</span>
+                    <span id="module-completion-percent" class="text-[11px] font-extrabold tabular-nums text-[#1E4D3E]">0%</span>
+                </div>
+                <p id="module-completion-count" class="mb-2 text-[10px] text-[#556560]">0 dari 0 sesi selesai</p>
+                <div class="h-2 overflow-hidden rounded-full bg-[#E3E9E5]">
+                    <div id="module-completion-progress-bar" class="h-full rounded-full bg-[#1E4D3E]" style="width:0%"></div>
                 </div>
             </div>
 
@@ -1124,15 +1230,24 @@
         let activePlayerVideoId = '';
         let playerRestoreSettings = null;
         let playerResizeObserver = null;
-        let lastPlayerSize = '';
         let isYtApiReady = false;
+        let isPlayerReady = false;
+        let playerReadyTimeout = null;
+        let preferredPlaybackRate = 1;
+        let availablePlaybackRates = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+        let pendingRateRestore = false;
+        let applyingPreferredRate = false;
+        let currentPlaybackQuality = 'auto';
         let pendingVideoInit = null;
         let playerHomeTop = null;
         let playerPlaceholder = null;
+        let playerOriginalParent = null;
+        let clickAreaTimer = null;
         let pendingPaymentInfo = null;
         let pendingPaymentStatusInterval = null;
         let currentModules = [];
         let currentModuleSections = [];
+        let completedModuleIds = new Set();
         let activeModuleIndex = 0;
         let isUserHasAccess = false;
         let userAccessibleCourseIds = [];
@@ -1182,17 +1297,27 @@
         const playerLoader = document.getElementById('player-loader');
         const playerError = document.getElementById('player-error');
         const playerErrorMsg = document.getElementById('player-error-msg');
+        const playerCenterControls = document.getElementById('player-center-controls');
+        const iconCenterPlay = document.getElementById('icon-center-play');
         const btnPlayPause = document.getElementById('btn-play-pause');
         const iconPlayPause = document.getElementById('icon-play-pause');
         const btnSkipBack = document.getElementById('btn-skip-back');
         const btnSkipForward = document.getElementById('btn-skip-forward');
+        const btnCenterBack = document.getElementById('btn-center-back');
+        const btnCenterForward = document.getElementById('btn-center-forward');
         const btnMute = document.getElementById('btn-mute');
         const iconVolume = document.getElementById('icon-volume');
         const volumeSlider = document.getElementById('volume-slider');
         const progressSlider = document.getElementById('progress-slider');
+        const playerBufferProgress = document.getElementById('player-buffer-progress');
+        const playerPlayedProgress = document.getElementById('player-played-progress');
         const timeCurrentEl = document.getElementById('time-current');
         const timeDurationEl = document.getElementById('time-duration');
         const speedSelect = document.getElementById('speed-select');
+        const btnSettings = document.getElementById('btn-settings');
+        const playerSettingsMenu = document.getElementById('player-settings-menu');
+        const playerQualityLabel = document.getElementById('player-quality-label');
+        const iosVolumeNote = document.getElementById('ios-volume-note');
         const btnFullscreen = document.getElementById('btn-fullscreen');
         const iconFullscreen = document.getElementById('icon-fullscreen');
         const btnRotate = document.getElementById('btn-rotate');
@@ -1471,6 +1596,10 @@
         window.onYouTubeIframeAPIReady = function () {
             isYtApiReady = true;
             if (pendingVideoInit) {
+                if (playerReadyTimeout) {
+                    clearTimeout(playerReadyTimeout);
+                    playerReadyTimeout = null;
+                }
                 createOrLoadYtPlayer(pendingVideoInit.videoId, pendingVideoInit.resumeTime);
                 pendingVideoInit = null;
             }
@@ -1533,12 +1662,14 @@
                 isUserHasAccess = await verifyUserCourseAccess();
                 if (isUserHasAccess) {
                     document.getElementById('paywall-container').classList.add('hidden');
-                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-300 mr-1"></i> Akses Penuh Terbuka';
+                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-700 mr-1"></i> Akses Penuh';
                 } else {
                     document.getElementById('paywall-container').classList.remove('hidden');
-                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-lock text-amber-300 mr-1"></i> Mode Free Trial';
+                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-lock text-amber-700 mr-1"></i> Free Trial';
                 }
                 await resumeGoogleCheckout();
+                renderModulesList();
+                updateModuleWatchProgress();
             });
             try {
                 currentUser = await NuqthahGoogleAuth.getCurrentUser(supabaseClient);
@@ -1647,10 +1778,10 @@
                 else await restorePendingPayment();
 
                 if (isUserHasAccess) {
-                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-300 mr-1"></i> Akses Penuh Terbuka';
+                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-700 mr-1"></i> Akses Penuh';
                     document.getElementById('paywall-container').classList.add('hidden');
                 } else {
-                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-lock text-amber-300 mr-1"></i> Mode Free Trial';
+                    document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-lock text-amber-700 mr-1"></i> Free Trial';
                     document.getElementById('paywall-container').classList.remove('hidden');
                 }
 
@@ -1766,6 +1897,7 @@
                 } else {
                     currentModules = [];
                 }
+                loadCompletedModules();
 
                 const { data: moduleSections, error: sectionErr } = await supabaseClient
                     .from('module_sections')
@@ -1883,16 +2015,17 @@
                         const { mod, globalIdx } = entry;
                         const isLocked = !isUserHasAccess && !mod.is_free_trial;
                         const isActive = globalIdx === activeModuleIndex;
+                        const isCompleted = isModuleCompleted(mod, globalIdx);
                         return `
-                            <div data-module-id="${mod.id}" class="module-session-item p-3 border-t border-gray-100 flex items-center justify-between transition cursor-pointer ${isActive ? 'bg-primary/10 border-l-4 border-l-primary' : 'hover:bg-gray-50'}">
+                            <div data-module-id="${mod.id}" class="module-session-item flex cursor-pointer items-center justify-between border-t border-gray-100 p-3 transition ${isActive ? 'border-l-4 border-l-[#C9A227] bg-emerald-50' : 'hover:bg-gray-50'}">
                                 <div onclick="handleModuleItemClick(${globalIdx}, ${isLocked})" class="flex items-center gap-2.5 min-w-0 pr-2 flex-1">
-                                    <div class="w-7 h-7 rounded-lg ${isActive ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'} flex items-center justify-center font-bold text-[11px] shrink-0">${rowIndex + 1}</div>
+                                    <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${isCompleted ? 'bg-emerald-100 text-emerald-700' : isActive ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600'} text-[11px] font-bold">${isCompleted ? '<i class="fas fa-check"></i>' : rowIndex + 1}</div>
                                     <div class="min-w-0">
                                         <h4 class="text-xs font-bold ${isActive ? 'text-primary' : 'text-gray-800'} line-clamp-1">${escapeHtml(mod.title)}</h4>
                                         <span class="text-[10px] ${mod.is_free_trial ? 'text-emerald-600 font-semibold' : 'text-gray-400'}">${mod.is_free_trial ? 'Free Trial' : 'Berbayar'}</span>
                                     </div>
                                 </div>
-                                <div class="shrink-0">${isLocked ? '<i class="fas fa-lock text-gray-400 text-xs"></i>' : `<i class="fas ${isActive ? 'fa-volume-up' : 'fa-play'} text-primary text-xs"></i>`}</div>
+                                <div class="shrink-0">${isLocked ? '<i class="fas fa-lock text-gray-400 text-xs"></i>' : isCompleted ? '<i class="fas fa-circle-check text-emerald-600 text-xs"></i>' : `<i class="fas ${isActive ? 'fa-volume-up' : 'fa-play'} text-primary text-xs"></i>`}</div>
                             </div>`;
                     }).join('');
 
@@ -1986,7 +2119,7 @@
             if (container.children.length === 0) {
                 container.innerHTML = `<p class="text-xs text-gray-400 text-center py-4">${searchQuery ? 'Tidak ada sesi video yang cocok dengan pencarian.' : 'Belum ada sesi pembelajaran.'}</p>`;
             }
-
+            updateModuleCompletionProgress();
         }
 
         function handleModuleItemClick(index, isLocked) {
@@ -2001,14 +2134,116 @@
             return `nuqthah_resume_${courseId}_${modId}`;
         }
 
+        function getModuleCompletionId(mod, index) {
+            return String(mod?.id ?? `${mod?.course_id || courseId}:${index}`);
+        }
+
+        function loadCompletedModules() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(`nuqthah_completed_modules_${courseId}`) || '[]');
+                completedModuleIds = new Set(Array.isArray(stored) ? stored.map(String) : []);
+            } catch (error) {
+                console.warn('Daftar sesi selesai tersimpan tidak valid:', error);
+                completedModuleIds = new Set();
+            }
+            updateModuleCompletionProgress();
+        }
+
+        function isModuleCompleted(mod, index) {
+            return completedModuleIds.has(getModuleCompletionId(mod, index));
+        }
+
+        function updateModuleCompletionProgress() {
+            const total = currentModules.length;
+            const completed = currentModules.reduce((count, mod, index) => count + (isModuleCompleted(mod, index) ? 1 : 0), 0);
+            const percent = total ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('module-completion-count').textContent = `${completed} dari ${total} sesi selesai`;
+            document.getElementById('module-completion-percent').textContent = `${percent}%`;
+            document.getElementById('module-completion-progress-bar').style.width = `${percent}%`;
+        }
+
+        function updateCurrentModuleNavigation() {
+            const previousButton = document.getElementById('btn-previous-module');
+            const nextButton = document.getElementById('btn-next-module');
+            previousButton.disabled = activeModuleIndex <= 0;
+            nextButton.disabled = activeModuleIndex >= currentModules.length - 1;
+        }
+
+        function updateModuleWatchProgress(currentTime = 0, duration = 0) {
+            const mod = currentModules[activeModuleIndex];
+            const complete = mod && isModuleCompleted(mod, activeModuleIndex);
+            const percent = complete ? 100 : (duration > 0 ? Math.max(0, Math.min(100, (currentTime / duration) * 100)) : 0);
+            document.getElementById('module-watch-progress-label').textContent = `${Math.round(percent)}%`;
+            document.getElementById('module-watch-progress-bar').style.width = `${percent}%`;
+            const button = document.getElementById('btn-complete-session');
+            const label = document.getElementById('complete-session-label');
+            const icon = document.getElementById('icon-complete-session');
+            const isLocked = Boolean(mod && !isUserHasAccess && !mod.is_free_trial);
+            button.disabled = !mod || isLocked;
+            button.setAttribute('aria-pressed', String(Boolean(complete)));
+            button.classList.toggle('bg-[#1E4D3E]', Boolean(complete));
+            button.classList.toggle('text-white', Boolean(complete));
+            button.classList.toggle('bg-white', !complete);
+            label.textContent = complete ? 'Sesi Selesai' : 'Tandai Sesi Selesai';
+            icon.className = complete ? 'fas fa-circle-check' : 'far fa-circle-check';
+        }
+
+        function setModuleCompleted(mod, index, completed) {
+            if (!mod) return;
+            const moduleId = getModuleCompletionId(mod, index);
+            const wasCompleted = completedModuleIds.has(moduleId);
+            if (wasCompleted === completed) return;
+            if (completed) completedModuleIds.add(moduleId);
+            else completedModuleIds.delete(moduleId);
+            try {
+                localStorage.setItem(`nuqthah_completed_modules_${courseId}`, JSON.stringify([...completedModuleIds]));
+            } catch (error) {
+                console.error('Gagal menyimpan progres sesi:', error);
+                showToast('Progres sesi belum dapat disimpan di perangkat ini.', 'warning', 'Progres Belum Tersimpan');
+            }
+            updateModuleCompletionProgress();
+            renderModulesList();
+            if (index === activeModuleIndex) updateModuleWatchProgress();
+        }
+
+        function toggleCurrentModuleCompletion() {
+            const mod = currentModules[activeModuleIndex];
+            if (!mod || (!isUserHasAccess && !mod.is_free_trial)) return;
+            setModuleCompleted(mod, activeModuleIndex, !isModuleCompleted(mod, activeModuleIndex));
+        }
+
+        function navigateModule(direction) {
+            const targetIndex = activeModuleIndex + direction;
+            if (targetIndex < 0 || targetIndex >= currentModules.length) return;
+            const targetModule = currentModules[targetIndex];
+            const isLocked = !isUserHasAccess && !targetModule.is_free_trial;
+            handleModuleItemClick(targetIndex, isLocked);
+        }
+
+        function renderCurrentModuleDetails(mod, index) {
+            document.getElementById('current-module-title').textContent = mod.title || 'Sesi Pembelajaran';
+            document.getElementById('current-module-badge').textContent = `SESI KE-${index + 1} DARI ${currentModules.length}`;
+            const description = document.getElementById('current-module-description');
+            const descriptionText = String(mod.description || '').trim();
+            description.textContent = descriptionText;
+            description.classList.toggle('hidden', !descriptionText);
+            updateCurrentModuleNavigation();
+            updateModuleWatchProgress();
+        }
+
         function loadModule(index) {
+            if (!Number.isInteger(index) || index < 0 || index >= currentModules.length) return;
             activeModuleIndex = index;
             quizTriggeredForCurrentModule = false;
             const mod = currentModules[index];
             renderModulesList();
 
-            document.getElementById('current-module-title').textContent = mod.title;
-            document.getElementById('current-module-badge').textContent = `Sesi #${index + 1}`;
+            renderCurrentModuleDetails(mod, index);
+            progressSlider.value = '0';
+            playerPlayedProgress.style.width = '0%';
+            playerBufferProgress.style.width = '0%';
+            timeCurrentEl.textContent = '00:00';
+            timeDurationEl.textContent = '00:00';
 
             // Tampilkan badge nama mata pelajaran jika sedang berada di Paket Bundling
             const subjBadge = document.getElementById('current-module-subject-badge');
@@ -2021,6 +2256,9 @@
 
             if (!isUserHasAccess && !mod.is_free_trial) {
                 document.getElementById('paywall-container').classList.remove('hidden');
+                showLoader(false);
+                playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
+                removePlayerPlaceholder();
                 if (player && typeof player.stopVideo === 'function') player.stopVideo();
                 return;
             } else {
@@ -2033,16 +2271,22 @@
 
             const ytId = extractYouTubeId(mod.youtube_url);
             const savedTime = parseFloat(localStorage.getItem(getResumeKey(mod.id || index))) || 0;
+            updateModuleWatchProgress(savedTime, 0);
 
             if (isYtApiReady || (window.YT && window.YT.Player)) {
                 isYtApiReady = true;
                 createOrLoadYtPlayer(ytId, savedTime);
             } else {
                 pendingVideoInit = { videoId: ytId, resumeTime: savedTime };
+                schedulePlayerReadyTimeout();
             }
         }
 
         function retryLoadVideo() {
+            if (!isYtApiReady || (player && !isPlayerReady)) {
+                window.location.reload();
+                return;
+            }
             if (currentModules[activeModuleIndex]) {
                 loadModule(activeModuleIndex);
             }
@@ -2061,36 +2305,38 @@
                 return;
             }
 
-            const targetWidth = playerContainer.clientWidth || 640;
-            const targetHeight = playerContainer.clientHeight || 360;
             syncYoutubeViewportScale();
 
-            if (player && activePlayerVideoId === videoId && typeof player.loadVideoById === 'function') {
-                const videoOptions = {
-                    videoId: videoId,
-                    startSeconds: resumeTime > 2 ? resumeTime : 0
-                };
-                player.loadVideoById(videoOptions);
+            if (player && !isPlayerReady) {
+                pendingVideoInit = { videoId, resumeTime };
+                return;
+            }
+
+            const isLemurBrowser = /Lemur/i.test(navigator.userAgent || '');
+            if (player && !isLemurBrowser && typeof player.loadVideoById === 'function') {
+                activePlayerVideoId = videoId;
+                pendingRateRestore = true;
+                showLoader(true);
+                player.loadVideoById({
+                    videoId,
+                    startSeconds: Math.floor(resumeTime > 2 ? resumeTime : 0)
+                });
                 disablePlayerCaptions();
                 return;
             }
 
-            let shouldAutoplay = Boolean(player);
+            const shouldAutoplay = Boolean(player);
             if (player) {
-                if (!playerRestoreSettings) {
-                    playerRestoreSettings = {
-                        volume: player.getVolume ? player.getVolume() : 100,
-                        isMuted: player.isMuted ? player.isMuted() : false,
-                        playbackRate: player.getPlaybackRate ? player.getPlaybackRate() : 1,
-                        shouldAutoplay: true
-                    };
-                }
-                shouldAutoplay = playerRestoreSettings.shouldAutoplay ?? shouldAutoplay;
+                if (playerReadyTimeout) clearTimeout(playerReadyTimeout);
+                playerRestoreSettings = {
+                    volume: player.getVolume ? player.getVolume() : 100,
+                    isMuted: player.isMuted ? player.isMuted() : false,
+                    shouldAutoplay: true
+                };
                 const iframeLayer = document.querySelector('#nuqthah-player-container .video-iframe-layer');
-                // Reload only the YouTube iframe so extensions can reapply their video rules.
                 player.destroy();
                 player = null;
-                lastPlayerSize = '';
+                isPlayerReady = false;
                 if (iframeLayer) {
                     iframeLayer.replaceChildren();
                     const playerElement = document.createElement('div');
@@ -2100,50 +2346,149 @@
             }
 
             activePlayerVideoId = videoId;
+            pendingRateRestore = true;
             const playerVars = {
-                'autoplay': shouldAutoplay ? 1 : 0,
-                'controls': 0,
-                'disablekb': 1,
-                'fs': 0,
-                'rel': 0,
-                'modestbranding': 1,
-                'iv_load_policy': 3,
-                'cc_load_policy': 0,
-                'playsinline': 1,
-                'start': Math.floor(resumeTime > 2 ? resumeTime : 0)
+                autoplay: shouldAutoplay ? 1 : 0,
+                controls: 0,
+                disablekb: 1,
+                enablejsapi: 1,
+                fs: 0,
+                rel: 0,
+                iv_load_policy: 3,
+                cc_load_policy: 0,
+                playsinline: 1,
+                start: Math.floor(resumeTime > 2 ? resumeTime : 0)
             };
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                playerVars.origin = window.location.origin;
+            }
             player = new YT.Player('youtube-player', {
-                height: String(targetHeight),
-                width: String(targetWidth),
+                height: '100%',
+                width: '100%',
                 videoId: videoId,
                 playerVars,
                 events: {
                     'onReady': onPlayerReady,
                     'onStateChange': onPlayerStateChange,
+                    'onPlaybackRateChange': onPlaybackRateChange,
+                    'onPlaybackQualityChange': onPlaybackQualityChange,
+                    'onAutoplayBlocked': onAutoplayBlocked,
                     'onError': onPlayerError
                 }
             });
+            syncYoutubeViewportScale();
+            schedulePlayerReadyTimeout();
+        }
+
+        function schedulePlayerReadyTimeout() {
+            if (playerReadyTimeout) clearTimeout(playerReadyTimeout);
+            playerReadyTimeout = setTimeout(() => {
+                playerReadyTimeout = null;
+                if (isPlayerReady) return;
+                showLoader(false);
+                showVideoError('Pemutar YouTube belum merespons. Periksa koneksi internet, lalu coba muat ulang.');
+            }, 20000);
+        }
+
+        function syncAvailablePlaybackRates() {
+            if (player && typeof player.getAvailablePlaybackRates === 'function') {
+                const rates = player.getAvailablePlaybackRates();
+                if (Array.isArray(rates) && rates.length) {
+                    const validRates = rates.map(Number).filter(Number.isFinite);
+                    const standardRates = validRates.filter(rate => rate >= 0.5 && rate <= 2);
+                    availablePlaybackRates = standardRates.length ? standardRates : validRates;
+                }
+            }
+            speedSelect.replaceChildren();
+            availablePlaybackRates.forEach(rate => {
+                const option = document.createElement('option');
+                option.value = String(rate);
+                option.textContent = `${rate}×`;
+                speedSelect.appendChild(option);
+            });
+            const currentRate = player && typeof player.getPlaybackRate === 'function'
+                ? Number(player.getPlaybackRate())
+                : preferredPlaybackRate;
+            speedSelect.value = String(availablePlaybackRates.includes(preferredPlaybackRate)
+                ? preferredPlaybackRate
+                : currentRate);
+        }
+
+        function applyPreferredPlaybackRate() {
+            if (!player || typeof player.getAvailablePlaybackRates !== 'function' ||
+                typeof player.setPlaybackRate !== 'function') return;
+            const rates = player.getAvailablePlaybackRates();
+            if (!Array.isArray(rates) || !rates.map(Number).includes(Number(preferredPlaybackRate))) return;
+            if (pendingRateRestore && applyingPreferredRate) return;
+            const currentRate = Number(player.getPlaybackRate ? player.getPlaybackRate() : 1);
+            if (currentRate === Number(preferredPlaybackRate)) {
+                pendingRateRestore = false;
+                speedSelect.value = String(preferredPlaybackRate);
+                return;
+            }
+            pendingRateRestore = true;
+            applyingPreferredRate = true;
+            speedSelect.value = String(preferredPlaybackRate);
+            player.setPlaybackRate(Number(preferredPlaybackRate));
+            applyingPreferredRate = false;
+        }
+
+        function updatePlaybackQualityLabel(quality) {
+            const qualityLabels = {
+                small: '144p',
+                medium: '360p',
+                large: '480p',
+                hd720: '720p HD',
+                hd1080: '1080p HD',
+                hd1440: '1440p HD',
+                hd2160: '2160p 4K',
+                highres: 'Resolusi tertinggi'
+            };
+            currentPlaybackQuality = quality || 'auto';
+            const label = qualityLabels[currentPlaybackQuality];
+            playerQualityLabel.textContent = label ? `Auto · ${label}` : 'Otomatis · Menunggu video';
+        }
+
+        function configurePlayerIframe(iframe) {
+            if (!iframe) return;
+            iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+            iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+            iframe.setAttribute('tabindex', '-1');
+            iframe.tabIndex = -1;
+            iframe.setAttribute('allowfullscreen', '');
         }
 
         function onPlayerReady(event) {
+            isPlayerReady = true;
+            if (playerReadyTimeout) {
+                clearTimeout(playerReadyTimeout);
+                playerReadyTimeout = null;
+            }
+            playerError.classList.add('hidden');
+            playerError.classList.remove('flex');
             syncYoutubeViewportScale();
-            const playerIframe = event.target.getIframe();
-            if (playerIframe) playerIframe.setAttribute('tabindex', '-1');
+            configurePlayerIframe(event.target.getIframe());
             disablePlayerCaptions();
-            showLoader(false);
+            syncAvailablePlaybackRates();
+            updatePlaybackQualityLabel(player.getPlaybackQuality ? player.getPlaybackQuality() : 'auto');
             updateDurationDisplay();
             const currentVol = playerRestoreSettings?.volume ?? (player.getVolume ? player.getVolume() : 100);
             if (playerRestoreSettings) {
                 if (player.setVolume) player.setVolume(currentVol);
                 if (playerRestoreSettings.isMuted && player.mute) player.mute();
                 else if (player.unMute) player.unMute();
-                if (player.setPlaybackRate) player.setPlaybackRate(playerRestoreSettings.playbackRate);
-                speedSelect.value = String(playerRestoreSettings.playbackRate);
                 playerRestoreSettings = null;
-                updateVolumeIcon(currentVol, player.isMuted ? player.isMuted() : false);
             }
+            updateVolumeIcon(currentVol, player.isMuted ? player.isMuted() : false);
             volumeSlider.value = currentVol;
             updateRangeBackground(volumeSlider, currentVol);
+            showLoader(false);
+            applyPreferredPlaybackRate();
+            if (pendingVideoInit) {
+                const nextVideo = pendingVideoInit;
+                pendingVideoInit = null;
+                createOrLoadYtPlayer(nextVideo.videoId, nextVideo.resumeTime);
+            }
         }
 
         function disablePlayerCaptions() {
@@ -2156,52 +2501,105 @@
             const state = event.data;
             syncYoutubeViewportScale();
 
-            if (state === YT.PlayerState.PLAYING) {
-                disablePlayerCaptions();
-                playerContainer.classList.add('is-sticky-playing');
-                updatePlayerScrollMode();
-                showLoader(false);
-                centerPlayBtn.classList.add('hidden');
-                iconPlayPause.className = 'fas fa-pause text-xs sm:text-sm';
-                updateDurationDisplay();
-                startPlayerSync();
-                scheduleHideControls();
-            } else if (state === YT.PlayerState.PAUSED) {
-                playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
-                removePlayerPlaceholder();
-                showLoader(false);
-                centerPlayBtn.classList.remove('hidden');
-                iconPlayPause.className = 'fas fa-play text-xs sm:text-sm';
-                stopPlayerSync();
-                showControls();
-            } else if (state === YT.PlayerState.BUFFERING) {
-                playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
-                removePlayerPlaceholder();
-                showLoader(true);
-                centerPlayBtn.classList.add('hidden');
-            } else if (state === YT.PlayerState.ENDED) {
-                playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
-                removePlayerPlaceholder();
-                showLoader(false);
-                centerPlayBtn.classList.remove('hidden');
-                iconPlayPause.className = 'fas fa-redo text-xs sm:text-sm';
-                stopPlayerSync();
-                showControls();
-                const currentMod = currentModules[activeModuleIndex];
-                if (currentMod) {
-                    localStorage.removeItem(getResumeKey(currentMod.id || activeModuleIndex));
+            switch (state) {
+                case YT.PlayerState.UNSTARTED:
+                    showLoader(false);
+                    iconCenterPlay.className = 'fas fa-play ml-0.5 text-xl sm:text-2xl';
+                    iconPlayPause.className = 'fas fa-play text-xs sm:text-sm';
+                    break;
+                case YT.PlayerState.PLAYING:
+                    disablePlayerCaptions();
+                    playerContainer.classList.add('is-sticky-playing');
+                    updatePlayerScrollMode();
+                    showLoader(false);
+                    iconCenterPlay.className = 'fas fa-pause text-xl sm:text-2xl';
+                    iconPlayPause.className = 'fas fa-pause text-xs sm:text-sm';
+                    updateDurationDisplay();
+                    syncAvailablePlaybackRates();
+                    applyPreferredPlaybackRate();
+                    startPlayerSync();
+                    scheduleHideControls();
+                    break;
+                case YT.PlayerState.PAUSED:
+                    playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
+                    removePlayerPlaceholder();
+                    showLoader(false);
+                    iconCenterPlay.className = 'fas fa-play ml-0.5 text-xl sm:text-2xl';
+                    iconPlayPause.className = 'fas fa-play text-xs sm:text-sm';
+                    stopPlayerSync();
+                    showControls();
+                    break;
+                case YT.PlayerState.BUFFERING:
+                    playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
+                    removePlayerPlaceholder();
+                    showLoader(true);
+                    break;
+                case YT.PlayerState.ENDED: {
+                    playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
+                    removePlayerPlaceholder();
+                    showLoader(false);
+                    iconCenterPlay.className = 'fas fa-rotate-right text-xl sm:text-2xl';
+                    iconPlayPause.className = 'fas fa-redo text-xs sm:text-sm';
+                    stopPlayerSync();
+                    showControls();
+                    const currentMod = currentModules[activeModuleIndex];
+                    if (currentMod) {
+                        localStorage.removeItem(getResumeKey(currentMod.id || activeModuleIndex));
+                        setModuleCompleted(currentMod, activeModuleIndex, true);
+                        updateModuleWatchProgress(player.getDuration ? player.getDuration() : 0, player.getDuration ? player.getDuration() : 0);
+                    }
+                    break;
                 }
-            } else if (state === YT.PlayerState.CUED) {
-                playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
-                removePlayerPlaceholder();
-                showLoader(false);
-                centerPlayBtn.classList.remove('hidden');
-                iconPlayPause.className = 'fas fa-play text-xs sm:text-sm';
-                updateDurationDisplay();
+                case YT.PlayerState.CUED:
+                    playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
+                    removePlayerPlaceholder();
+                    showLoader(false);
+                    iconCenterPlay.className = 'fas fa-play ml-0.5 text-xl sm:text-2xl';
+                    iconPlayPause.className = 'fas fa-play text-xs sm:text-sm';
+                    updateDurationDisplay();
+                    syncAvailablePlaybackRates();
+                    applyPreferredPlaybackRate();
+                    showControls();
+                    break;
+                default:
+                    break;
             }
         }
 
+        function onPlaybackRateChange(event) {
+            const rate = Number(event.data);
+            if (!Number.isFinite(rate)) return;
+            if (pendingRateRestore && rate !== Number(preferredPlaybackRate)) return;
+            preferredPlaybackRate = rate;
+            pendingRateRestore = false;
+            if (![...speedSelect.options].some(option => Number(option.value) === rate)) {
+                const option = document.createElement('option');
+                option.value = String(rate);
+                option.textContent = `${rate}×`;
+                speedSelect.appendChild(option);
+            }
+            speedSelect.value = String(rate);
+        }
+
+        function onPlaybackQualityChange(event) {
+            updatePlaybackQualityLabel(event.data);
+        }
+
+        function onAutoplayBlocked() {
+            showLoader(false);
+            playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
+            removePlayerPlaceholder();
+            iconCenterPlay.className = 'fas fa-play ml-0.5 text-xl sm:text-2xl';
+            iconPlayPause.className = 'fas fa-play text-xs sm:text-sm';
+            showControls();
+            showToast('Ketuk tombol Putar untuk memulai video.', 'info');
+        }
+
         function onPlayerError(event) {
+            if (playerReadyTimeout) {
+                clearTimeout(playerReadyTimeout);
+                playerReadyTimeout = null;
+            }
             showLoader(false);
             stopPlayerSync();
             playerContainer.classList.remove('is-sticky-playing', 'is-mini-player');
@@ -2211,6 +2609,7 @@
             else if (event.data === 5) message = 'Pemutar HTML5 mengalami kendala teknis.';
             else if (event.data === 100) message = 'Video tidak ditemukan atau telah diatur menjadi privat.';
             else if (event.data === 101 || event.data === 150) message = 'Pemilik video tidak mengizinkan pemutaran tersemat (embed).';
+            else if (event.data === 153) message = 'YouTube tidak menerima informasi asal halaman (Referer). Muat ulang halaman, lalu coba lagi.';
             showVideoError(message);
         }
 
@@ -2218,37 +2617,51 @@
             if (isLoading) {
                 playerLoader.classList.remove('hidden');
                 playerLoader.classList.add('flex');
+                playerCenterControls.classList.add('hidden');
             } else {
                 playerLoader.classList.add('hidden');
                 playerLoader.classList.remove('flex');
+                playerCenterControls.classList.remove('hidden');
             }
         }
 
         function syncYoutubeViewportScale() {
             const containerWidth = playerContainer.clientWidth;
-            const containerHeight = playerContainer.clientHeight;
             const iframeLayer = playerContainer.querySelector('.video-iframe-layer');
-            if (!containerWidth || !containerHeight || !iframeLayer) return;
+            if (!containerWidth || !iframeLayer) return;
 
+            iframeLayer.style.inset = '0';
             iframeLayer.style.width = '100%';
             iframeLayer.style.height = '100%';
             iframeLayer.style.transform = 'none';
-            if (player && typeof player.setSize === 'function') {
-                const sizeKey = `${containerWidth}x${containerHeight}`;
-                if (sizeKey !== lastPlayerSize) {
-                    try {
-                        player.setSize(containerWidth, containerHeight);
-                        lastPlayerSize = sizeKey;
-                    } catch (error) {
-                        console.warn('Ukuran iframe YouTube belum dapat diperbarui:', error);
-                    }
-                }
+            const iframe = iframeLayer.querySelector('iframe');
+            if (iframe) {
+                configurePlayerIframe(iframe);
+                iframe.style.inset = '0';
+                iframe.style.width = '100%';
+                iframe.style.height = '100%';
+                iframe.style.maxWidth = 'none';
+                iframe.style.maxHeight = 'none';
             }
         }
 
         function updatePlayerScrollMode() {
+            const isFullscreen = document.fullscreenElement === playerContainer ||
+                document.webkitFullscreenElement === playerContainer ||
+                playerContainer.classList.contains('is-pseudo-fullscreen') ||
+                playerContainer.classList.contains('is-forced-landscape');
+            if (isFullscreen) {
+                syncYoutubeViewportScale();
+                return;
+            }
+
             const desktopLandscape = window.matchMedia('(min-width: 1024px) and (orientation: landscape)').matches;
-            const isPlaying = player && window.YT && player.getPlayerState() === YT.PlayerState.PLAYING;
+            const isPlaying = Boolean(
+                player &&
+                window.YT &&
+                typeof player.getPlayerState === 'function' &&
+                player.getPlayerState() === YT.PlayerState.PLAYING
+            );
 
             if (!desktopLandscape || !isPlaying) {
                 playerContainer.classList.remove('is-mini-player');
@@ -2265,11 +2678,7 @@
 
             const shouldMinimize = window.scrollY > playerHomeTop + 40;
             if (shouldMinimize && !playerContainer.classList.contains('is-mini-player')) {
-                const bounds = playerContainer.getBoundingClientRect();
-                playerPlaceholder = document.createElement('div');
-                playerPlaceholder.className = 'nuqthah-player-placeholder';
-                playerPlaceholder.style.height = `${bounds.height}px`;
-                playerContainer.before(playerPlaceholder);
+                movePlayerToViewportLayer();
                 playerContainer.classList.remove('is-sticky-playing');
                 playerContainer.classList.add('is-mini-player');
             } else if (!shouldMinimize && playerContainer.classList.contains('is-mini-player')) {
@@ -2280,10 +2689,29 @@
             syncYoutubeViewportScale();
         }
 
+        function movePlayerToViewportLayer() {
+            if (playerPlaceholder || playerContainer.parentElement === document.body) return;
+            const bounds = playerContainer.getBoundingClientRect();
+            playerOriginalParent = playerContainer.parentElement;
+            playerPlaceholder = document.createElement('div');
+            playerPlaceholder.className = 'nuqthah-player-placeholder';
+            playerPlaceholder.style.height = `${bounds.height}px`;
+            playerOriginalParent.insertBefore(playerPlaceholder, playerContainer);
+            document.body.appendChild(playerContainer);
+        }
+
         function removePlayerPlaceholder() {
             if (playerPlaceholder) {
+                if (
+                    playerContainer.classList.contains('is-pseudo-fullscreen') ||
+                    playerContainer.classList.contains('is-forced-landscape')
+                ) return;
+                if (playerOriginalParent && playerPlaceholder.parentElement === playerOriginalParent) {
+                    playerOriginalParent.insertBefore(playerContainer, playerPlaceholder);
+                }
                 playerPlaceholder.remove();
                 playerPlaceholder = null;
+                playerOriginalParent = null;
             }
         }
 
@@ -2300,6 +2728,8 @@
 
                 const currentTime = player.getCurrentTime() || 0;
                 const duration = player.getDuration() || 0;
+                const loadedFraction = player.getVideoLoadedFraction ? player.getVideoLoadedFraction() : 0;
+                playerBufferProgress.style.width = `${Math.max(0, Math.min(1, loadedFraction)) * 100}%`;
 
                 if (!isDraggingTimeline && duration > 0) {
                     const percent = (currentTime / duration) * 100;
@@ -2307,6 +2737,13 @@
                     updateRangeBackground(progressSlider, percent);
                     timeCurrentEl.textContent = formatTime(currentTime);
                     timeDurationEl.textContent = formatTime(duration);
+                }
+                updateModuleWatchProgress(currentTime, duration);
+                if (duration > 0 && currentTime / duration >= 0.9) {
+                    const currentMod = currentModules[activeModuleIndex];
+                    if (currentMod && !isModuleCompleted(currentMod, activeModuleIndex)) {
+                        setModuleCompleted(currentMod, activeModuleIndex, true);
+                    }
                 }
 
                 const currentMod = currentModules[activeModuleIndex];
@@ -2353,7 +2790,11 @@
 
         function updateRangeBackground(sliderEl, percent) {
             const clamped = Math.max(0, Math.min(100, percent));
-            sliderEl.style.background = `linear-gradient(to right, #234B36 ${clamped}%, rgba(255,255,255,0.25) ${clamped}%)`;
+            if (sliderEl === progressSlider) {
+                playerPlayedProgress.style.width = `${clamped}%`;
+                return;
+            }
+            sliderEl.style.background = `linear-gradient(to right, #1E4D3E ${clamped}%, rgba(255,255,255,0.25) ${clamped}%)`;
         }
 
         function togglePlayPause() {
@@ -2531,6 +2972,7 @@
                         await playerContainer.webkitRequestFullscreen();
                     } else {
                         // Fallback untuk iPhone (Safari & Chrome iOS)
+                        movePlayerToViewportLayer();
                         playerContainer.classList.add('is-pseudo-fullscreen');
                         document.body.style.overflow = 'hidden';
                         iconFullscreen.className = 'fas fa-compress text-xs sm:text-sm';
@@ -2539,6 +2981,7 @@
                         screen.orientation.lock('landscape').catch(() => { });
                     }
                 } catch (err) {
+                    movePlayerToViewportLayer();
                     playerContainer.classList.add('is-pseudo-fullscreen');
                     document.body.style.overflow = 'hidden';
                     iconFullscreen.className = 'fas fa-compress text-xs sm:text-sm';
@@ -2552,6 +2995,7 @@
                     playerContainer.classList.remove('is-pseudo-fullscreen', 'is-forced-landscape');
                     document.body.style.overflow = '';
                     iconFullscreen.className = 'fas fa-expand text-xs sm:text-sm';
+                    removePlayerPlaceholder();
                 }
                 if (screen.orientation && screen.orientation.unlock) {
                     try { screen.orientation.unlock(); } catch (e) { }
@@ -2568,6 +3012,7 @@
                 playerContainer.classList.remove('is-forced-landscape', 'is-pseudo-fullscreen');
                 document.body.style.overflow = '';
                 iconFullscreen.className = 'fas fa-expand text-xs sm:text-sm';
+                removePlayerPlaceholder();
                 syncYoutubeViewportScale();
                 return;
             }
@@ -2594,6 +3039,7 @@
             // 2. FALLBACK OTOMATIS UNTUK IPHONE (Safari & Chrome iOS):
             // Putar layar penuh menggunakan CSS 90 derajat secara instan
             playerContainer.classList.remove('is-pseudo-fullscreen');
+            movePlayerToViewportLayer();
             playerContainer.classList.add('is-forced-landscape');
             document.body.style.overflow = 'hidden';
             iconFullscreen.className = 'fas fa-compress text-xs sm:text-sm';
@@ -2620,16 +3066,52 @@
         function setupCustomPlayerEvents() {
             if (videoQualityHelpButton) videoQualityHelpButton.addEventListener('click', toggleVideoQualityHelp);
             if (openNuqthahInLemurButton) openNuqthahInLemurButton.addEventListener('click', openNuqthahWithLemur);
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            volumeSlider.style.display = isIOS ? 'none' : '';
+            iosVolumeNote.classList.toggle('hidden', !isIOS);
 
             videoClickArea.addEventListener('click', (e) => {
                 if (e.target.closest('#player-error')) return;
-                if (e.target.closest('#center-play-btn')) togglePlayPause();
-                showControls();
+                if (e.target.closest('button')) return;
+                if (clickAreaTimer) clearTimeout(clickAreaTimer);
+                clickAreaTimer = setTimeout(() => {
+                    clickAreaTimer = null;
+                    if (player && typeof player.getPlayerState === 'function' &&
+                        player.getPlayerState() === YT.PlayerState.PLAYING) {
+                        if (playerContainer.classList.contains('controls-hidden')) showControls();
+                        else {
+                            playerContainer.classList.add('controls-hidden');
+                            if (controlsHideTimeout) clearTimeout(controlsHideTimeout);
+                        }
+                    } else {
+                        showControls();
+                        togglePlayPause();
+                    }
+                }, 220);
             });
 
             videoClickArea.addEventListener('dblclick', (e) => {
                 if (e.target.closest('#player-error')) return;
+                if (clickAreaTimer) clearTimeout(clickAreaTimer);
+                clickAreaTimer = null;
                 toggleFullscreen();
+            });
+
+            centerPlayBtn.addEventListener('click', (event) => {
+                event.stopPropagation();
+                togglePlayPause();
+                showControls();
+            });
+            btnCenterBack.addEventListener('click', (event) => {
+                event.stopPropagation();
+                skipTime(-10);
+                showControls();
+            });
+            btnCenterForward.addEventListener('click', (event) => {
+                event.stopPropagation();
+                skipTime(10);
+                showControls();
             });
 
             btnPlayPause.addEventListener('click', togglePlayPause);
@@ -2645,6 +3127,7 @@
                 if (player && typeof player.getDuration === 'function') {
                     const dur = player.getDuration() || 0;
                     timeCurrentEl.textContent = formatTime((pct / 100) * dur);
+                    updateModuleWatchProgress((pct / 100) * dur, dur);
                 }
             });
 
@@ -2653,6 +3136,8 @@
                     const dur = player.getDuration() || 0;
                     const pct = parseFloat(e.target.value);
                     player.seekTo((pct / 100) * dur, true);
+                    timeCurrentEl.textContent = formatTime((pct / 100) * dur);
+                    updateModuleWatchProgress((pct / 100) * dur, dur);
                 }
                 isDraggingTimeline = false;
                 scheduleHideControls();
@@ -2670,8 +3155,30 @@
 
             speedSelect.addEventListener('change', (e) => {
                 const rate = parseFloat(e.target.value);
-                if (player && typeof player.setPlaybackRate === 'function') {
+                preferredPlaybackRate = rate;
+                pendingRateRestore = false;
+                const rates = player && typeof player.getAvailablePlaybackRates === 'function'
+                    ? player.getAvailablePlaybackRates().map(Number)
+                    : availablePlaybackRates;
+                if (player && typeof player.setPlaybackRate === 'function' && rates.includes(rate)) {
+                    applyingPreferredRate = true;
                     player.setPlaybackRate(rate);
+                    applyingPreferredRate = false;
+                }
+            });
+
+            btnSettings.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const isOpen = !playerSettingsMenu.classList.contains('hidden');
+                playerSettingsMenu.classList.toggle('hidden', isOpen);
+                btnSettings.setAttribute('aria-expanded', String(!isOpen));
+                showControls();
+            });
+            playerSettingsMenu.addEventListener('click', event => event.stopPropagation());
+            document.addEventListener('click', event => {
+                if (!playerSettingsMenu.contains(event.target) && !btnSettings.contains(event.target)) {
+                    playerSettingsMenu.classList.add('hidden');
+                    btnSettings.setAttribute('aria-expanded', 'false');
                 }
             });
 
@@ -2724,6 +3231,11 @@
                     (googleLoginModal && !googleLoginModal.classList.contains('hidden')) ||
                     (pqModal && !pqModal.classList.contains('hidden'));
                 if (anyModalOpen) return;
+                if (e.key === 'Escape' && !playerSettingsMenu.classList.contains('hidden')) {
+                    playerSettingsMenu.classList.add('hidden');
+                    btnSettings.setAttribute('aria-expanded', 'false');
+                    return;
+                }
 
                 if (e.code === 'Space') {
                     e.preventDefault();
@@ -3625,7 +4137,7 @@
             } catch (error) {
                 console.warn('Sinyal pembaruan dashboard tidak dapat disimpan:', error);
             }
-            document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-300 mr-1"></i> Akses Penuh Terbuka';
+            document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-700 mr-1"></i> Akses Penuh';
             document.getElementById('paywall-container').classList.add('hidden');
             showToast('Pembayaran berhasil! Akses materi sedang diperbarui.', 'success', 'Pembayaran Berhasil');
             setTimeout(() => window.location.reload(), 1000);
@@ -3842,7 +4354,7 @@
             isUserHasAccess = await verifyUserCourseAccess();
             if (isUserHasAccess) {
                 clearPendingPayment();
-                document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-300 mr-1"></i> Akses Penuh Terbuka';
+                document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-700 mr-1"></i> Akses Penuh';
                 document.getElementById('paywall-container').classList.add('hidden');
                 showToast(`Selamat datang, ${currentUser.name || currentUser.email}! Akses materi Anda sudah aktif.`, 'success', 'Akses Aktif');
             } else {
