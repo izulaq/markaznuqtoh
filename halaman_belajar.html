@@ -1386,6 +1386,9 @@
         let clickAreaTimer = null;
         let pendingPaymentInfo = null;
         let pendingPaymentStatusInterval = null;
+        let paymentAccessBlocked = false;
+        let paymentBlockedWarningShown = false;
+        let paymentAccessAwaitingVerification = false;
         let currentModules = [];
         let currentModuleSections = [];
         let completedModuleIds = new Set();
@@ -1866,6 +1869,7 @@
                 if (!pageReady) return;
                 isUserHasAccess = await verifyUserCourseAccess();
                 if (isUserHasAccess) {
+                    clearPendingPayment(true);
                     document.getElementById('paywall-container').classList.add('hidden');
                     document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-700 mr-1"></i> Akses Penuh';
                 } else {
@@ -2000,7 +2004,7 @@
                         .order('id', { ascending: true })
                 ]);
                 isUserHasAccess = accessResult;
-                if (isUserHasAccess) clearPendingPayment();
+                if (isUserHasAccess) clearPendingPayment(true);
 
                 if (isUserHasAccess) {
                     document.getElementById('user-status-badge').innerHTML = '<i class="fas fa-check-circle text-emerald-700 mr-1"></i> Akses Penuh';
@@ -2136,7 +2140,9 @@
 
                 // Latihan soal dan pembayaran tertunda dimuat di background.
                 loadPracticeQuizzes(practiceCourseIds).catch(error => console.warn('Soal latihan gagal dimuat:', error));
-                restorePendingPayment(true).catch(error => console.warn('Pembayaran tertunda gagal dipulihkan:', error));
+                if (!isUserHasAccess) {
+                    restorePendingPayment(true).catch(error => console.warn('Pembayaran tertunda gagal dipulihkan:', error));
+                }
                 updateAccessActionButtons();
 
             } catch (err) {
@@ -4390,6 +4396,11 @@
         }
 
         function savePendingPayment(info) {
+            if (isUserHasAccess) {
+                clearPendingPayment(true);
+                return;
+            }
+            paymentAccessBlocked = false;
             pendingPaymentInfo = {
                 ...info,
                 courseId,
@@ -4412,16 +4423,49 @@
             updateAccessActionButtons();
         }
 
-        function refreshAccessAfterExternalPayment(accessGranted) {
-            clearPendingPayment();
+        function refreshAccessAfterExternalPayment(accessGranted, orderId = null) {
+            if (isUserHasAccess) {
+                clearPendingPayment(true);
+                return;
+            }
+            clearPendingPayment(true);
             if (accessGranted !== true) {
-                isUserHasAccess = false;
+                paymentAccessBlocked = true;
                 localStorage.removeItem(`nuqthah_access_${courseId}`);
                 localStorage.removeItem(`nuqthah_access_${courseId}_email`);
-                showToast('Pembayaran berhasil, tetapi akses materi ini sedang diblokir admin. Hubungi admin untuk bantuan.', 'warning', 'Akses Diblokir');
+                const warningKey = `nuqthah_payment_blocked_${courseId}`;
+                try {
+                    if (!paymentBlockedWarningShown && !sessionStorage.getItem(warningKey)) {
+                        sessionStorage.setItem(warningKey, '1');
+                        showToast('Pembayaran berhasil, tetapi akses materi ini sedang diblokir admin. Hubungi admin untuk bantuan.', 'warning', 'Akses Diblokir');
+                    }
+                } catch (error) {
+                    console.warn('Penanda peringatan pembayaran tidak dapat disimpan:', error);
+                    if (!paymentBlockedWarningShown) {
+                        showToast('Pembayaran berhasil, tetapi akses materi ini sedang diblokir admin. Hubungi admin untuk bantuan.', 'warning', 'Akses Diblokir');
+                    }
+                }
+                paymentBlockedWarningShown = true;
                 return;
             }
 
+            const unlockKey = `nuqthah_payment_unlocked_${courseId}_${orderId || 'latest'}`;
+            try {
+                if (sessionStorage.getItem(unlockKey)) {
+                    if (!paymentAccessAwaitingVerification) {
+                        showToast('Akses belum dapat diverifikasi. Coba muat ulang halaman atau hubungi admin.', 'warning', 'Pembaruan Akses');
+                    }
+                    paymentAccessAwaitingVerification = true;
+                    return;
+                }
+                sessionStorage.setItem(unlockKey, '1');
+            } catch (error) {
+                console.error('Penanda pembaruan akses tidak dapat disimpan:', error);
+                paymentAccessAwaitingVerification = true;
+                showToast('Akses belum dapat diperbarui otomatis. Muat ulang halaman untuk memeriksa akses.', 'warning', 'Pembaruan Akses');
+                return;
+            }
+            paymentAccessBlocked = false;
             isUserHasAccess = true;
             if (currentUser?.email) saveAccessCache(courseId, currentUser.email);
             try {
@@ -4439,23 +4483,29 @@
         }
 
         async function checkPendingPaymentStatus() {
+            if (isUserHasAccess) {
+                clearPendingPayment(true);
+                return false;
+            }
             if (!pendingPaymentInfo) {
                 clearPendingPayment();
                 return false;
             }
 
+            const checkedPayment = pendingPaymentInfo;
             const query = new URLSearchParams({
-                email: pendingPaymentInfo.userEmail,
+                email: checkedPayment.userEmail,
                 course_id: courseId
             });
             const response = await fetch(
-                `${BACKEND_BASE_URL}/api/transaction-status/${encodeURIComponent(pendingPaymentInfo.orderId)}?${query}`
+                `${BACKEND_BASE_URL}/api/transaction-status/${encodeURIComponent(checkedPayment.orderId)}?${query}`
             );
             const data = await response.json();
             if (!response.ok) throw new Error(data.error || 'Gagal memeriksa status pembayaran.');
+            if (isUserHasAccess || pendingPaymentInfo !== checkedPayment || paymentAccessBlocked) return false;
 
             if (data.status === 'success') {
-                refreshAccessAfterExternalPayment(data.access_granted);
+                refreshAccessAfterExternalPayment(data.access_granted, data.order_id || checkedPayment.orderId);
                 return false;
             }
 
@@ -4474,6 +4524,11 @@
         }
 
         function startPendingPaymentStatusChecks() {
+            if (isUserHasAccess) {
+                clearPendingPayment(true);
+                return;
+            }
+            if (paymentAccessBlocked) return;
             if (pendingPaymentStatusInterval) clearInterval(pendingPaymentStatusInterval);
             pendingPaymentStatusInterval = setInterval(async () => {
                 try {
@@ -4486,6 +4541,11 @@
         }
 
         async function restorePendingPayment(silent = false) {
+            if (isUserHasAccess) {
+                clearPendingPayment(true);
+                return false;
+            }
+            const blockedAtStart = paymentAccessBlocked;
             const userEmail = String(currentUser?.email || '').trim().toLowerCase();
             if (!userEmail) return false;
             try {
@@ -4495,15 +4555,16 @@
                 const response = await fetch(`${BACKEND_BASE_URL}/api/pending-transaction?${query}`);
                 const data = await response.json();
                 if (!response.ok) throw new Error(data.error || 'Gagal memeriksa transaksi pembayaran.');
+                if (isUserHasAccess || (!blockedAtStart && paymentAccessBlocked)) return false;
 
                 if (data.status === 'success') {
-                    refreshAccessAfterExternalPayment(data.access_granted);
+                    refreshAccessAfterExternalPayment(data.access_granted, data.order_id);
                     return false;
                 }
 
                 if (!data.active) {
                     clearPendingPayment(false);
-                    startPendingPaymentStatusChecks();
+                    if (!isUserHasAccess && !paymentAccessBlocked) startPendingPaymentStatusChecks();
                     return false;
                 }
 
@@ -4526,6 +4587,7 @@
                 return true;
             } catch (error) {
                 console.error('Gagal memulihkan transaksi pembayaran:', error);
+                if (isUserHasAccess || (!blockedAtStart && paymentAccessBlocked)) return false;
                 const storedPayment = localStorage.getItem(pendingPaymentStorageKey);
                 if (storedPayment) {
                     try {
@@ -4559,7 +4621,7 @@
             if (!pendingPaymentInfo && currentUser?.email) {
                 await restorePendingPayment(true);
             }
-            if (isUserHasAccess) return;
+            if (isUserHasAccess || paymentAccessBlocked || paymentAccessAwaitingVerification) return;
             if (pendingPaymentInfo && pendingPaymentInfo.userEmail === String(currentUser?.email || '').trim().toLowerCase()) {
                 try {
                     if (await checkPendingPaymentStatus()) {
@@ -4703,6 +4765,7 @@
                 if (alreadyHasAccess) {
                     closeCheckoutModal();
                     isUserHasAccess = true;
+                    clearPendingPayment(true);
                     document.getElementById('paywall-container').classList.add('hidden');
                     showToast('Akun Google ini sudah memiliki akses penuh ke materi.', 'success', 'Akses Sudah Aktif');
                     return;
@@ -4845,6 +4908,7 @@
                     if (!pendingPaymentInfo) return;
                     try {
                         const isStillActive = await checkPendingPaymentStatus();
+                        if (isUserHasAccess || paymentAccessBlocked) return;
                         if (isStillActive) {
                             showToast('Pembayaran masih aktif. Klik "Lanjutkan Pembayaran" untuk membuka kembali halaman pembayaran.', 'info', 'Pembayaran Belum Selesai');
                         } else {
