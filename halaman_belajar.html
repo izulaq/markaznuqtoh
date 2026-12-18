@@ -332,14 +332,49 @@
         .player-settings-menu {
             max-height: min(70vh, 26rem);
             overflow-y: auto;
+            pointer-events: auto !important;
+            user-select: auto;
+            -webkit-user-select: auto;
+            touch-action: manipulation;
+            z-index: 99996;
+        }
+
+        .player-speed-button {
+            min-height: 40px;
+            padding: 0.4rem 0.6rem;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        .player-speed-button[aria-pressed="true"] {
+            background: #fbbf24;
+            border-color: #fbbf24;
+            color: #1c1917;
         }
 
         .player-settings-backdrop {
             display: none;
+            pointer-events: auto;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        #learning-player-card.settings-open {
+            overflow: visible;
+        }
+
+        .nuqthah-player-wrapper.settings-open {
+            overflow: visible;
         }
 
         .nuqthah-player-wrapper.settings-open #player-controls {
-            z-index: 99995;
+            z-index: 99996;
             overflow: visible;
         }
 
@@ -373,6 +408,30 @@
                 z-index: 99994;
                 background: rgba(0, 0, 0, 0.55);
             }
+
+            #btn-settings, #btn-rotate, #btn-fullscreen {
+                min-width: 40px;
+                min-height: 40px;
+            }
+        }
+
+        .is-forced-landscape .player-settings-menu {
+            position: absolute !important;
+            inset: auto 0 100% auto !important;
+            width: min(16rem, calc(100dvh - 2rem)) !important;
+            max-height: calc(100vw - 85px);
+            margin: 0 0 0.5rem !important;
+            border-radius: 0.75rem;
+            padding: 0.75rem;
+            background: #111713;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+
+        .is-forced-landscape #player-controls {
+            padding-left: max(0.75rem, env(safe-area-inset-top, 0px));
+            padding-right: max(0.75rem, env(safe-area-inset-bottom, 0px));
+            padding-bottom: max(0.625rem, env(safe-area-inset-left, 0px));
         }
 
         .player-progress-track {
@@ -706,27 +765,22 @@
                             <div class="ml-1 flex shrink-0 items-center gap-1 sm:gap-1.5">
                                 <div class="relative">
                                     <div id="player-settings-menu"
-                                        class="player-settings-menu hidden absolute bottom-full right-0 z-30 mb-2 w-64 rounded-xl border border-white/15 bg-[#111713]/95 p-3 text-white shadow-2xl backdrop-blur-md">
-                                        <label for="speed-select"
-                                            class="mb-1 block text-[10px] font-bold uppercase tracking-wide text-white/65">Kecepatan
-                                            Putar</label>
-                                        <select id="speed-select" aria-label="Kecepatan Putar"
-                                            class="mb-3 w-full rounded-lg border border-white/15 bg-[#1E4D3E] px-2.5 py-2 text-xs font-bold text-white focus:outline-none">
-                                            <option value="0.5">0.5×</option>
-                                            <option value="0.75">0.75×</option>
-                                            <option value="1" selected>1×</option>
-                                            <option value="1.25">1.25×</option>
-                                            <option value="1.5">1.5×</option>
-                                            <option value="1.75">1.75×</option>
-                                            <option value="2">2×</option>
-                                        </select>
+                                        class="player-settings-menu hidden absolute bottom-full right-0 mb-2 w-64 rounded-xl border border-white/15 bg-[#111713]/95 p-3 text-white shadow-2xl">
+                                        <div class="mb-2 flex items-center justify-between gap-2">
+                                            <span id="player-speed-label"
+                                                class="text-[10px] font-bold uppercase tracking-wide text-white/65">Kecepatan Putar</span>
+                                            <button id="btn-settings-close" type="button" aria-label="Tutup pengaturan"
+                                                class="flex h-10 w-10 items-center justify-center rounded-lg text-lg text-white hover:bg-white/20">&times;</button>
+                                        </div>
+                                        <div id="player-speed-buttons" role="group" aria-labelledby="player-speed-label"
+                                            class="mb-3 flex flex-wrap gap-1.5"></div>
                                         <div class="mb-3 rounded-lg bg-white/10 px-2.5 py-2">
                                             <p class="text-[9px] font-bold uppercase tracking-wide text-white/55">
                                                 Kualitas Video</p>
                                             <p id="player-quality-label" class="mt-0.5 text-xs font-semibold">Otomatis ·
                                                 Menunggu video</p>
                                         </div>
-                                        <a href="#video-quality-help-button"
+                                        <a id="player-quality-help-link" href="#video-quality-help-button"
                                             class="mb-3 block text-[10px] font-semibold text-amber-300 underline underline-offset-2">Video
                                             buram? Buka panduan kualitas</a>
                                         <div class="border-t border-white/15 pt-2.5">
@@ -1484,9 +1538,13 @@
         const playerPlayedProgress = document.getElementById('player-played-progress');
         const timeCurrentEl = document.getElementById('time-current');
         const timeDurationEl = document.getElementById('time-duration');
-        const speedSelect = document.getElementById('speed-select');
+        const speedButtons = document.getElementById('player-speed-buttons');
         const btnSettings = document.getElementById('btn-settings');
         const playerSettingsMenu = document.getElementById('player-settings-menu');
+        const playerSettingsBackdrop = document.querySelector('.player-settings-backdrop');
+        const btnSettingsClose = document.getElementById('btn-settings-close');
+        const playerQualityHelpLink = document.getElementById('player-quality-help-link');
+        const learningPlayerCard = document.getElementById('learning-player-card');
         const playerQualityLabel = document.getElementById('player-quality-label');
         const iosVolumeNote = document.getElementById('ios-volume-note');
         const btnFullscreen = document.getElementById('btn-fullscreen');
@@ -2625,19 +2683,32 @@
                     availablePlaybackRates = standardRates.length ? standardRates : validRates;
                 }
             }
-            speedSelect.replaceChildren();
-            availablePlaybackRates.forEach(rate => {
-                const option = document.createElement('option');
-                option.value = String(rate);
-                option.textContent = `${rate}×`;
-                speedSelect.appendChild(option);
-            });
             const currentRate = player && typeof player.getPlaybackRate === 'function'
                 ? Number(player.getPlaybackRate())
                 : preferredPlaybackRate;
-            speedSelect.value = String(availablePlaybackRates.includes(preferredPlaybackRate)
+            updateSpeedButtons(availablePlaybackRates.includes(preferredPlaybackRate)
                 ? preferredPlaybackRate
                 : currentRate);
+        }
+
+        function updateSpeedButtons(activeRate) {
+            const buttons = [...speedButtons.querySelectorAll('button')];
+            if (buttons.length !== availablePlaybackRates.length ||
+                buttons.some((button, index) => Number(button.dataset.rate) !== availablePlaybackRates[index])) {
+                const fragment = document.createDocumentFragment();
+                availablePlaybackRates.forEach(rate => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'player-speed-button';
+                    button.dataset.rate = String(rate);
+                    button.textContent = `${rate}×`;
+                    fragment.appendChild(button);
+                });
+                speedButtons.replaceChildren(fragment);
+            }
+            speedButtons.querySelectorAll('button').forEach(button => {
+                button.setAttribute('aria-pressed', String(Number(button.dataset.rate) === Number(activeRate)));
+            });
         }
 
         function applyPreferredPlaybackRate() {
@@ -2649,14 +2720,17 @@
             const currentRate = Number(player.getPlaybackRate ? player.getPlaybackRate() : 1);
             if (currentRate === Number(preferredPlaybackRate)) {
                 pendingRateRestore = false;
-                speedSelect.value = String(preferredPlaybackRate);
+                updateSpeedButtons(preferredPlaybackRate);
                 return;
             }
             pendingRateRestore = true;
             applyingPreferredRate = true;
-            speedSelect.value = String(preferredPlaybackRate);
-            player.setPlaybackRate(Number(preferredPlaybackRate));
-            applyingPreferredRate = false;
+            updateSpeedButtons(preferredPlaybackRate);
+            try {
+                player.setPlaybackRate(Number(preferredPlaybackRate));
+            } finally {
+                applyingPreferredRate = false;
+            }
         }
 
         function updatePlaybackQualityLabel(quality) {
@@ -2809,13 +2883,10 @@
             if (pendingRateRestore && rate !== Number(preferredPlaybackRate)) return;
             preferredPlaybackRate = rate;
             pendingRateRestore = false;
-            if (![...speedSelect.options].some(option => Number(option.value) === rate)) {
-                const option = document.createElement('option');
-                option.value = String(rate);
-                option.textContent = `${rate}×`;
-                speedSelect.appendChild(option);
+            if (!availablePlaybackRates.includes(rate)) {
+                availablePlaybackRates = [...availablePlaybackRates, rate].sort((a, b) => a - b);
             }
-            speedSelect.value = String(rate);
+            updateSpeedButtons(rate);
         }
 
         function onPlaybackQualityChange(event) {
@@ -3348,8 +3419,10 @@
 
         function scheduleHideControls() {
             if (controlsHideTimeout) clearTimeout(controlsHideTimeout);
+            if (playerContainer.classList.contains('settings-open')) return;
             controlsHideTimeout = setTimeout(() => {
-                if (player && typeof player.getPlayerState === 'function' && player.getPlayerState() === YT.PlayerState.PLAYING && !isDraggingTimeline) {
+                if (player && typeof player.getPlayerState === 'function' && player.getPlayerState() === YT.PlayerState.PLAYING &&
+                    !isDraggingTimeline && !playerContainer.classList.contains('settings-open')) {
                     playerContainer.classList.add('controls-hidden');
                 }
             }, 3000);
@@ -3364,10 +3437,16 @@
                 (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             volumeSlider.style.display = isIOS ? 'none' : '';
             iosVolumeNote.classList.toggle('hidden', !isIOS);
+            updateSpeedButtons(preferredPlaybackRate);
 
             videoClickArea.addEventListener('click', (e) => {
                 if (e.target.closest('#player-error')) return;
                 if (e.target.closest('button')) return;
+                if (playerContainer.classList.contains('settings-open')) {
+                    setSettingsMenuOpen(false);
+                    showControls();
+                    return;
+                }
                 if (clickAreaTimer) clearTimeout(clickAreaTimer);
                 clickAreaTimer = setTimeout(() => {
                     clickAreaTimer = null;
@@ -3450,24 +3529,36 @@
                 }
             });
 
-            speedSelect.addEventListener('change', (e) => {
-                const rate = parseFloat(e.target.value);
+            speedButtons.addEventListener('click', (event) => {
+                const button = event.target.closest('button[data-rate]');
+                if (!button || !speedButtons.contains(button)) return;
+                event.stopPropagation();
+                const rate = Number(button.dataset.rate);
                 preferredPlaybackRate = rate;
                 pendingRateRestore = false;
-                const rates = player && typeof player.getAvailablePlaybackRates === 'function'
-                    ? player.getAvailablePlaybackRates().map(Number)
-                    : availablePlaybackRates;
-                if (player && typeof player.setPlaybackRate === 'function' && rates.includes(rate)) {
+                updateSpeedButtons(rate);
+                if (player && typeof player.setPlaybackRate === 'function') {
                     applyingPreferredRate = true;
-                    player.setPlaybackRate(rate);
-                    applyingPreferredRate = false;
+                    try {
+                        player.setPlaybackRate(rate);
+                    } finally {
+                        applyingPreferredRate = false;
+                    }
                 }
             });
 
             function setSettingsMenuOpen(open) {
                 playerSettingsMenu.classList.toggle('hidden', !open);
                 playerContainer.classList.toggle('settings-open', open);
+                learningPlayerCard.classList.toggle('settings-open', open);
                 btnSettings.setAttribute('aria-expanded', String(open));
+                if (open) {
+                    if (controlsHideTimeout) clearTimeout(controlsHideTimeout);
+                    if (clickAreaTimer) clearTimeout(clickAreaTimer);
+                    playerContainer.classList.remove('controls-hidden');
+                } else {
+                    scheduleHideControls();
+                }
             }
 
             btnSettings.addEventListener('click', (event) => {
@@ -3476,8 +3567,36 @@
                 showControls();
             });
             playerSettingsMenu.addEventListener('click', event => event.stopPropagation());
+            btnSettingsClose.addEventListener('click', event => {
+                event.stopPropagation();
+                setSettingsMenuOpen(false);
+                showControls();
+            });
+            playerSettingsBackdrop.addEventListener('click', event => {
+                event.stopPropagation();
+                setSettingsMenuOpen(false);
+                showControls();
+            });
+            playerQualityHelpLink.addEventListener('click', async event => {
+                event.preventDefault();
+                event.stopPropagation();
+                setSettingsMenuOpen(false);
+                if (document.fullscreenElement === playerContainer || document.webkitFullscreenElement === playerContainer ||
+                    playerContainer.classList.contains('is-pseudo-fullscreen') ||
+                    playerContainer.classList.contains('is-forced-landscape')) {
+                    try {
+                        await toggleFullscreen();
+                    } catch (error) {
+                        console.error('Gagal keluar dari layar penuh:', error);
+                        showToast('Tidak dapat keluar dari layar penuh untuk membuka panduan kualitas.', 'error', 'Panduan Kualitas');
+                        return;
+                    }
+                }
+                videoQualityHelpButton.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
             document.addEventListener('click', event => {
-                if (!playerSettingsMenu.contains(event.target) && !btnSettings.contains(event.target)) {
+                if (!playerSettingsMenu.classList.contains('hidden') &&
+                    !playerSettingsMenu.contains(event.target) && !btnSettings.contains(event.target)) {
                     setSettingsMenuOpen(false);
                 }
             });
@@ -3512,15 +3631,13 @@
             playerContainer.addEventListener('touchstart', showControls, { passive: true });
             playerContainer.addEventListener('contextmenu', event => event.preventDefault());
             playerContainer.addEventListener('mouseleave', () => {
-                if (player && typeof player.getPlayerState === 'function' && player.getPlayerState() === YT.PlayerState.PLAYING) {
+                if (!playerContainer.classList.contains('settings-open') &&
+                    player && typeof player.getPlayerState === 'function' && player.getPlayerState() === YT.PlayerState.PLAYING) {
                     playerContainer.classList.add('controls-hidden');
                 }
             });
 
             document.addEventListener('keydown', (e) => {
-                const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
-                if (['input', 'textarea', 'select', 'button'].includes(activeTag)) return;
-
                 const quizModal = document.getElementById('quiz-modal');
                 const checkoutModal = document.getElementById('checkout-modal');
                 const googleLoginModal = document.getElementById('google-login-modal');
@@ -3532,11 +3649,13 @@
                     (pqModal && !pqModal.classList.contains('hidden'));
                 if (anyModalOpen) return;
                 if (e.key === 'Escape' && !playerSettingsMenu.classList.contains('hidden')) {
-                    playerSettingsMenu.classList.add('hidden');
-                    playerContainer.classList.remove('settings-open');
-                    btnSettings.setAttribute('aria-expanded', 'false');
+                    e.preventDefault();
+                    setSettingsMenuOpen(false);
+                    btnSettings.focus();
                     return;
                 }
+                const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                if (['input', 'textarea', 'select', 'button'].includes(activeTag)) return;
 
                 if (e.code === 'Space') {
                     e.preventDefault();
