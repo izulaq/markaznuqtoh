@@ -1118,7 +1118,7 @@ app.get('/api/pending-transaction', async (req, res) => {
                     courseId,
                     orderId: transaction.order_id
                 });
-                return res.json({ active: false, status: 'success', access_granted: accessGranted });
+                return res.json({ active: false, status: 'success', access_granted: accessGranted, order_id: transaction.order_id });
             }
 
             const midtransStatus = await snap.transaction.status(transaction.order_id);
@@ -1141,7 +1141,7 @@ app.get('/api/pending-transaction', async (req, res) => {
                     courseId,
                     orderId: transaction.order_id
                 });
-                return res.json({ active: false, status: 'success', access_granted: accessGranted });
+                return res.json({ active: false, status: 'success', access_granted: accessGranted, order_id: transaction.order_id });
             }
 
             const isActive = status === 'pending' &&
@@ -1213,7 +1213,7 @@ app.get('/api/transaction-status/:orderId', async (req, res) => {
                 courseId,
                 orderId
             });
-            return res.json({ active: false, status: 'success', access_granted: accessGranted, expires_at: null });
+            return res.json({ active: false, status: 'success', access_granted: accessGranted, order_id: transaction.order_id, expires_at: null });
         }
 
         const midtransStatus = await snap.transaction.status(orderId);
@@ -1241,6 +1241,7 @@ app.get('/api/transaction-status/:orderId', async (req, res) => {
                 active: false,
                 status: 'success',
                 access_granted: accessGranted,
+                order_id: transaction.order_id,
                 expires_at: null
             });
         }
