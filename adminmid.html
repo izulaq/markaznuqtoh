@@ -62,17 +62,20 @@
             width: 5rem;
             height: 0.75rem;
             border-radius: 9999px;
-            background: linear-gradient(90deg, rgba(255,255,255,.25) 25%, rgba(255,255,255,.65) 50%, rgba(255,255,255,.25) 75%);
+            background: linear-gradient(90deg, rgba(255, 255, 255, .25) 25%, rgba(255, 255, 255, .65) 50%, rgba(255, 255, 255, .25) 75%);
             background-size: 200% 100%;
             animation: loadingSkeletonShimmer 1.4s ease infinite;
             vertical-align: middle;
         }
 
         @keyframes loadingSkeletonShimmer {
-            to { background-position: -200% 0; }
+            to {
+                background-position: -200% 0;
+            }
         }
 
         @media (prefers-reduced-motion: reduce) {
+
             .loading-skeleton,
             .button-loading-skeleton {
                 animation: none;
@@ -190,6 +193,10 @@
             <button onclick="switchTab('modul')" id="tab-modul"
                 class="pb-3 px-2 sm:px-4 font-bold text-sm border-b-2 border-transparent text-gray-400 hover:text-gray-700 transition-all flex items-center gap-2"><i
                     class="fas fa-video"></i> Modul Video</button>
+            <button onclick="switchTab('notifikasi')" id="tab-notifikasi"
+                class="pb-3 px-2 sm:px-4 font-bold text-sm border-b-2 border-transparent text-gray-400 hover:text-gray-700 transition-all flex items-center gap-2"><i
+                    class="fas fa-bell"></i> Notifikasi &amp; Promo <span id="badge-tab-notifikasi"
+                    class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-extrabold text-primary">0</span></button>
             <button onclick="switchTab('soal')" id="tab-soal"
                 class="pb-3 px-2 sm:px-4 font-bold text-sm border-b-2 border-transparent text-gray-400 hover:text-gray-700 transition-all flex items-center gap-2"><i
                     class="fas fa-brain"></i> Bank Soal</button>
@@ -261,7 +268,8 @@
                                     <label class="block text-xs font-bold text-gray-800 uppercase"><i
                                             class="fas fa-boxes-stacked text-accent mr-1"></i> Pilih Produk / Materi
                                         Bundling *</label>
-                                    <p class="text-[11px] text-gray-500">Pilih materi satuan, lalu tarik ikon titik untuk mengatur urutannya di halaman belajar.
+                                    <p class="text-[11px] text-gray-500">Pilih materi satuan, lalu tarik ikon titik
+                                        untuk mengatur urutannya di halaman belajar.
                                     </p>
                                 </div>
                                 <button type="button" onclick="selectAllEligibleBundleCourses('add')"
@@ -341,13 +349,18 @@
                             <datalist id="instructor-suggestions"></datalist>
                         </div>
                         <div id="course-whatsapp-group-field">
-                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link Grup WhatsApp</label>
-                            <input type="url" id="course-whatsapp-group-link" placeholder="https://chat.whatsapp.com/..."
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link Grup
+                                WhatsApp</label>
+                            <input type="url" id="course-whatsapp-group-link"
+                                placeholder="https://chat.whatsapp.com/..."
                                 class="w-full border border-gray-200 p-2.5 rounded-xl text-sm focus:outline-none">
-                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1 mt-3">ID Grup Fonnte untuk Pengingat</label>
+                            <label class="block text-xs font-bold text-gray-700 uppercase mb-1 mt-3">ID Grup Fonnte
+                                untuk Pengingat</label>
                             <input type="text" id="course-whatsapp-group-id" placeholder="1203...@g.us"
                                 class="w-full border border-gray-200 p-2.5 rounded-xl text-sm focus:outline-none">
-                            <p class="mt-1 text-[10px] text-gray-500">Ambil ID grup (bukan link undangan) dari Fonnte. Bisa isi beberapa ID dipisahkan koma. Link undangan tetap digunakan untuk akses siswa.</p>
+                            <p class="mt-1 text-[10px] text-gray-500">Ambil ID grup (bukan link undangan) dari Fonnte.
+                                Bisa isi beberapa ID dipisahkan koma. Link undangan tetap digunakan untuk akses siswa.
+                            </p>
                         </div>
                         <div>
                             <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jumlah Pertemuan</label>
@@ -416,7 +429,9 @@
                         <div class="md:col-span-2 lg:col-span-2 bg-blue-50 border border-blue-100 p-3 rounded-xl">
                             <label class="block text-xs font-bold text-blue-900 uppercase mb-1">Modul PDF Google
                                 Drive</label>
-                            <p id="add-bundle-pdf-note" class="hidden mb-2 text-[11px] text-gray-600">PDF dari materi satuan dalam paket akan tampil otomatis. Unggah di sini hanya jika ada PDF khusus paket.</p>
+                            <p id="add-bundle-pdf-note" class="hidden mb-2 text-[11px] text-gray-600">PDF dari materi
+                                satuan dalam paket akan tampil otomatis. Unggah di sini hanya jika ada PDF khusus paket.
+                            </p>
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <input type="file" id="course-pdf-add" accept="application/pdf,.pdf"
                                     class="min-w-0 flex-1 border border-blue-200 bg-white p-2 rounded-lg text-xs">
@@ -556,7 +571,8 @@
                                 class="w-full border border-gray-200 p-2.5 rounded-xl text-sm focus:outline-none">
                         </div>
                         <div class="md:col-span-2">
-                            <label for="module-section" class="block text-xs font-bold text-gray-700 uppercase mb-1">Bagian Materi</label>
+                            <label for="module-section"
+                                class="block text-xs font-bold text-gray-700 uppercase mb-1">Bagian Materi</label>
                             <div class="flex flex-col sm:flex-row gap-2">
                                 <div class="relative w-full">
                                     <select id="module-section"
@@ -573,18 +589,27 @@
                                     <i class="fas fa-plus mr-1"></i>Tambah Bagian Baru
                                 </button>
                             </div>
-                            <p class="text-[10px] text-gray-400 mt-1">Jika bagian tidak dipilih, video akan langsung masuk ke materi yang dipilih.</p>
-                            <div id="add-module-section-form" class="hidden mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                                <p class="text-xs font-bold text-gray-700 mb-3">Bagian baru untuk materi yang dipilih</p>
+                            <p class="text-[10px] text-gray-400 mt-1">Jika bagian tidak dipilih, video akan langsung
+                                masuk ke materi yang dipilih.</p>
+                            <div id="add-module-section-form"
+                                class="hidden mt-3 rounded-xl border border-gray-200 bg-gray-50 p-4">
+                                <p class="text-xs font-bold text-gray-700 mb-3">Bagian baru untuk materi yang dipilih
+                                </p>
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label for="module-section-name" class="block text-[11px] font-bold text-gray-600 mb-1">Nama Bagian / Bab *</label>
-                                        <input type="text" id="module-section-name" placeholder="cth: Bagian 1 - Pengantar"
+                                        <label for="module-section-name"
+                                            class="block text-[11px] font-bold text-gray-600 mb-1">Nama Bagian / Bab
+                                            *</label>
+                                        <input type="text" id="module-section-name"
+                                            placeholder="cth: Bagian 1 - Pengantar"
                                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm focus:outline-none">
                                     </div>
                                     <div>
-                                        <label for="module-section-instructor" class="block text-[11px] font-bold text-gray-600 mb-1">Pengajar Bagian</label>
-                                        <input type="text" id="module-section-instructor" placeholder="Nama pengajar (opsional)"
+                                        <label for="module-section-instructor"
+                                            class="block text-[11px] font-bold text-gray-600 mb-1">Pengajar
+                                            Bagian</label>
+                                        <input type="text" id="module-section-instructor"
+                                            placeholder="Nama pengajar (opsional)"
                                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm focus:outline-none">
                                     </div>
                                 </div>
@@ -623,6 +648,14 @@
                                 <option value="true">Free Trial</option>
                             </select>
                         </div>
+                        <label
+                            class="md:col-span-2 flex items-start gap-2 rounded-xl border border-emerald-100 bg-emerald-50 p-3 text-xs text-emerald-900">
+                            <input id="module-notify-students" type="checkbox" checked
+                                class="mt-0.5 accent-emerald-700">
+                            <span><strong>Kirim notifikasi otomatis ke siswa pemilik materi ini</strong><small
+                                    class="mt-0.5 block text-emerald-800/80">Siswa yang memiliki akses akan menerima
+                                    pengumuman sesi video baru.</small></span>
+                        </label>
                         <div class="md:col-span-2">
                             <button type="submit" id="btn-simpan-modul"
                                 class="w-full bg-primary text-white font-bold py-3 rounded-xl hover:bg-opacity-90 transition shadow-sm"><i
@@ -1357,10 +1390,205 @@
         </div>
     </div>
 
+    <!-- ================= SECTION: NOTIFIKASI & PROMO ================= -->
+    <section id="section-notifikasi" class="hidden space-y-6">
+        <header class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+                <p class="mb-1 text-[10px] font-bold uppercase tracking-[.18em] text-accent">Komunikasi siswa</p>
+                <h2 class="text-xl font-extrabold text-primary sm:text-2xl">Notifikasi &amp; Promo</h2>
+                <p class="mt-1 text-xs text-gray-500">Buat pengumuman materi, jadwal, dan promo untuk audiens yang
+                    sesuai.</p>
+            </div>
+        </header>
+        <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
+            <form id="add-notification-form"
+                class="space-y-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                <h3 class="text-sm font-extrabold text-gray-800"><i
+                        class="fas fa-plus-circle mr-2 text-primary"></i>Buat Notifikasi</h3>
+                <label class="block text-xs font-bold text-gray-700">Judul Notifikasi *
+                    <input id="notification-title" type="text" maxlength="180" required
+                        placeholder="Contoh: Pertemuan baru sudah tersedia"
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                </label>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="block text-xs font-bold text-gray-700">Kategori *
+                        <select id="notification-category" required
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                            <option value="materi">Materi</option>
+                            <option value="promo">Promo</option>
+                            <option value="jadwal">Jadwal</option>
+                            <option value="pengumuman">Pengumuman</option>
+                        </select>
+                    </label>
+                    <label class="block text-xs font-bold text-gray-700">Target Penerima *
+                        <select id="notification-audience" required
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                            <option value="all">Semua Pengguna &amp; Tamu</option>
+                            <option value="logged_in">Siswa Login</option>
+                            <option value="course">Pemilik Materi Tertentu</option>
+                        </select>
+                    </label>
+                </div>
+                <label id="notification-course-wrap" class="hidden text-xs font-bold text-gray-700">Materi Target *
+                    <select id="notification-course"
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                        <option value="">Pilih materi</option>
+                    </select>
+                </label>
+                <label class="block text-xs font-bold text-gray-700">Isi Pesan *
+                    <textarea id="notification-message" rows="3" maxlength="1200" required
+                        placeholder="Tulis informasi singkat yang ingin disampaikan."
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal"></textarea>
+                </label>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="block text-xs font-bold text-gray-700">Tautan Aksi
+                        <select id="notification-action-preset"
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                            <option value="">Tanpa tautan</option>
+                            <option value="course">Otomatis ke Materi Terkait</option>
+                            <option value="#katalog">Buka Katalog (#katalog)</option>
+                            <option value="#paket">Buka Paket Bundling (#paket)</option>
+                            <option value="latihansoal.html">Buka Latihan Soal</option>
+                            <option value="custom">URL Kustom</option>
+                        </select>
+                    </label>
+                    <label class="block text-xs font-bold text-gray-700">Label Tombol
+                        <input id="notification-action-label" type="text" maxlength="48"
+                            placeholder="Contoh: Lihat Promo"
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                    </label>
+                </div>
+                <label id="notification-custom-url-wrap" class="hidden block text-xs font-bold text-gray-700">URL Kustom
+                    <input id="notification-custom-url" type="text" inputmode="url" maxlength="2048"
+                        placeholder="https://... atau #katalog"
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                </label>
+                <div class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                    <label class="block text-xs font-bold text-gray-700">Berlaku Sampai
+                        <input id="notification-expires" type="datetime-local"
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                    </label>
+                    <label
+                        class="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-900">
+                        <input id="notification-active" type="checkbox" checked class="accent-emerald-700"> Aktif
+                    </label>
+                </div>
+                <button id="notification-submit" type="submit"
+                    class="w-full rounded-xl bg-primary px-4 py-3 text-sm font-bold text-white shadow-sm hover:bg-primarydark"><i
+                        class="fas fa-paper-plane mr-2"></i>Simpan Notifikasi</button>
+            </form>
+
+            <div class="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6">
+                <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <h3 class="text-sm font-extrabold text-gray-800">Notifikasi Tersimpan</h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="notification-filter-category" aria-label="Filter kategori notifikasi"
+                            class="min-w-0 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs">
+                            <option value="">Semua Kategori</option>
+                            <option value="materi">Materi</option>
+                            <option value="promo">Promo</option>
+                            <option value="jadwal">Jadwal</option>
+                            <option value="pengumuman">Pengumuman</option>
+                        </select>
+                        <select id="notification-filter-status" aria-label="Filter status notifikasi"
+                            class="min-w-0 rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs">
+                            <option value="">Semua Status</option>
+                            <option value="active">Aktif</option>
+                            <option value="inactive">Nonaktif</option>
+                            <option value="expired">Kedaluwarsa</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="notification-admin-error" hidden
+                    class="mb-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"></div>
+                <div id="notification-admin-list" class="space-y-3">
+                    <p class="rounded-xl bg-gray-50 p-5 text-center text-xs text-gray-500">Memuat notifikasi...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= MODAL EDIT NOTIFIKASI ================= -->
+    <div id="notification-edit-modal"
+        class="fixed inset-0 z-[99990] hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+        <div class="max-h-[92vh] w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div class="flex items-center justify-between bg-primary p-4 text-white">
+                <h3 class="font-bold">Edit Notifikasi</h3>
+                <button type="button" onclick="closeNotificationEditModal()" aria-label="Tutup"
+                    class="flex h-8 w-8 items-center justify-center rounded-full hover:bg-white/10"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <form id="edit-notification-form" class="max-h-[calc(92vh-4rem)] space-y-4 overflow-y-auto p-4 sm:p-6">
+                <input id="edit-notification-id" type="hidden">
+                <label class="block text-xs font-bold text-gray-700">Judul Notifikasi *
+                    <input id="edit-notification-title" type="text" maxlength="180" required
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                </label>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="block text-xs font-bold text-gray-700">Kategori *
+                        <select id="edit-notification-category" required
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                            <option value="materi">Materi</option>
+                            <option value="promo">Promo</option>
+                            <option value="jadwal">Jadwal</option>
+                            <option value="pengumuman">Pengumuman</option>
+                        </select>
+                    </label>
+                    <label class="block text-xs font-bold text-gray-700">Target Penerima *
+                        <select id="edit-notification-audience" required
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                            <option value="all">Semua Pengguna &amp; Tamu</option>
+                            <option value="logged_in">Siswa Login</option>
+                            <option value="course">Pemilik Materi Tertentu</option>
+                        </select>
+                    </label>
+                </div>
+                <label id="edit-notification-course-wrap" class="hidden text-xs font-bold text-gray-700">Materi Target *
+                    <select id="edit-notification-course"
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-sm font-normal">
+                        <option value="">Pilih materi</option>
+                    </select>
+                </label>
+                <label class="block text-xs font-bold text-gray-700">Isi Pesan *
+                    <textarea id="edit-notification-message" rows="3" maxlength="1200" required
+                        class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal"></textarea>
+                </label>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="block text-xs font-bold text-gray-700">Tautan Aksi
+                        <input id="edit-notification-action-url" type="text" maxlength="2048"
+                            placeholder="#katalog atau https://..."
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                    </label>
+                    <label class="block text-xs font-bold text-gray-700">Label Tombol
+                        <input id="edit-notification-action-label" type="text" maxlength="48"
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                    </label>
+                </div>
+                <div class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                    <label class="block text-xs font-bold text-gray-700">Berlaku Sampai
+                        <input id="edit-notification-expires" type="datetime-local"
+                            class="mt-1.5 w-full rounded-xl border border-gray-200 px-3 py-2.5 text-sm font-normal">
+                    </label>
+                    <label
+                        class="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2.5 text-xs font-bold text-emerald-900">
+                        <input id="edit-notification-active" type="checkbox" class="accent-emerald-700"> Aktif
+                    </label>
+                </div>
+                <div class="flex justify-end gap-2 border-t border-gray-100 pt-4">
+                    <button type="button" onclick="closeNotificationEditModal()"
+                        class="rounded-xl bg-gray-100 px-4 py-2.5 text-xs font-bold text-gray-700">Batal</button>
+                    <button id="edit-notification-submit" type="submit"
+                        class="rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ================= MODAL EDIT DATA SISWA ================= -->
     <div id="edit-student-modal"
         class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-[99990]">
-        <div class="modal-fade bg-white w-full max-w-lg max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div
+            class="modal-fade bg-white w-full max-w-lg max-h-[92vh] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
             <div class="bg-primary p-4 text-white flex justify-between items-center">
                 <h3 class="font-bold text-lg">Edit Data Siswa</h3>
                 <button type="button" onclick="closeEditStudentModal()" class="text-white/80 hover:text-white"
@@ -1378,7 +1606,8 @@
                         class="w-full border border-gray-200 p-2.5 rounded-xl text-sm">
                 </div>
                 <div>
-                    <label for="edit-student-whatsapp" class="block text-xs font-bold text-gray-600 mb-1">Nomor Telepon / WhatsApp</label>
+                    <label for="edit-student-whatsapp" class="block text-xs font-bold text-gray-600 mb-1">Nomor Telepon
+                        / WhatsApp</label>
                     <input type="tel" id="edit-student-whatsapp" maxlength="30"
                         class="w-full border border-gray-200 p-2.5 rounded-xl text-sm">
                 </div>
@@ -1446,7 +1675,8 @@
                                 class="text-[11px] bg-white border border-accent text-accent font-bold px-3 py-1 rounded-lg">Pilih
                                 Semua</button>
                         </div>
-                        <p class="text-[11px] text-gray-500">Tarik ikon titik pada daftar untuk mengatur urutan kelas di halaman belajar.</p>
+                        <p class="text-[11px] text-gray-500">Tarik ikon titik pada daftar untuk mengatur urutan kelas di
+                            halaman belajar.</p>
                         <div id="edit-bundle-chips" class="flex flex-col gap-2 min-h-[28px]"></div>
                         <div class="relative" id="edit-bundle-dropdown-wrapper">
                             <input type="text" id="edit-bundle-search" placeholder="Ketik Nama Produk..."
@@ -1497,10 +1727,12 @@
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link Grup WhatsApp</label>
                         <input type="url" id="edit-whatsapp-group-link" placeholder="https://chat.whatsapp.com/..."
                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm">
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1 mt-3">ID Grup Fonnte untuk Pengingat</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1 mt-3">ID Grup Fonnte untuk
+                            Pengingat</label>
                         <input type="text" id="edit-whatsapp-group-id" placeholder="1203...@g.us"
                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm">
-                        <p class="mt-1 text-[10px] text-gray-500">ID grup (bukan link undangan) dari Fonnte. Bisa isi beberapa ID dipisahkan koma. Link undangan tetap digunakan untuk akses siswa.</p>
+                        <p class="mt-1 text-[10px] text-gray-500">ID grup (bukan link undangan) dari Fonnte. Bisa isi
+                            beberapa ID dipisahkan koma. Link undangan tetap digunakan untuk akses siswa.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Pertemuan</label>
@@ -1551,7 +1783,8 @@
                     <div class="md:col-span-2 bg-blue-50 border border-blue-100 p-3 rounded-xl">
                         <label class="block text-xs font-bold text-blue-900 uppercase mb-1">Modul PDF Google
                             Drive</label>
-                        <p id="edit-bundle-pdf-note" class="hidden mb-2 text-[11px] text-gray-600">PDF dari materi satuan dalam paket akan tampil otomatis. Unggah di sini hanya jika ada PDF khusus paket.</p>
+                        <p id="edit-bundle-pdf-note" class="hidden mb-2 text-[11px] text-gray-600">PDF dari materi
+                            satuan dalam paket akan tampil otomatis. Unggah di sini hanya jika ada PDF khusus paket.</p>
                         <div class="flex flex-col sm:flex-row gap-2">
                             <input type="file" id="course-pdf-edit" accept="application/pdf,.pdf"
                                 class="min-w-0 flex-1 border border-blue-200 bg-white p-2 rounded-lg text-xs">
@@ -1616,16 +1849,22 @@
                     <input type="hidden" id="edit-module_id">
                     <div class="md:col-span-2"><label
                             class="block text-xs font-bold text-gray-700 uppercase mb-1">Materi</label><select
-                            id="edit-module-course_id" required onchange="loadModuleSections(this.value, 'edit-module-section')"
+                            id="edit-module-course_id" required
+                            onchange="loadModuleSections(this.value, 'edit-module-section')"
                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm bg-white"></select></div>
                     <div><label class="block text-xs font-bold text-gray-700 uppercase mb-1">Judul Sesi</label><input
                             type="text" id="edit-module-title" required
                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm"></div>
-                    <div class="md:col-span-2"><label class="block text-xs font-bold text-gray-700 uppercase mb-1">Bagian Materi</label><div class="relative"><select
-                            id="edit-module-section"
-                            class="w-full border border-gray-200 p-2.5 rounded-xl text-sm bg-white"></select><div id="edit-module-section-loading"
-                            class="hidden absolute inset-0 flex items-center px-3 rounded-xl border border-gray-200 bg-white pointer-events-none"><div
-                                class="loading-skeleton h-3 w-2/3"></div></div></div></div>
+                    <div class="md:col-span-2"><label
+                            class="block text-xs font-bold text-gray-700 uppercase mb-1">Bagian Materi</label>
+                        <div class="relative"><select id="edit-module-section"
+                                class="w-full border border-gray-200 p-2.5 rounded-xl text-sm bg-white"></select>
+                            <div id="edit-module-section-loading"
+                                class="hidden absolute inset-0 flex items-center px-3 rounded-xl border border-gray-200 bg-white pointer-events-none">
+                                <div class="loading-skeleton h-3 w-2/3"></div>
+                            </div>
+                        </div>
+                    </div>
                     <div><label class="block text-xs font-bold text-gray-700 uppercase mb-1">Link YouTube</label><input
                             type="text" id="edit-module-youtube" required
                             class="w-full border border-gray-200 p-2.5 rounded-xl text-sm"></div>
@@ -1709,7 +1948,8 @@
     <!-- ================= MODAL EDIT JADWAL ================= -->
     <div id="edit-jadwal-modal"
         class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 hidden z-[99990]">
-        <div class="modal-fade bg-white w-full max-w-lg h-[90vh] max-h-[720px] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div
+            class="modal-fade bg-white w-full max-w-lg h-[90vh] max-h-[720px] rounded-2xl shadow-2xl overflow-hidden flex flex-col">
             <div class="bg-primary p-4 text-white flex justify-between items-center">
                 <h3 class="font-bold text-lg">Edit & Reschedule Jadwal</h3>
                 <button onclick="closeEditJadwalModal()" class="w-8 h-8 rounded-full hover:bg-white/10"><i
@@ -1747,14 +1987,15 @@
                                 onchange="updateRescheduleTarget()"
                                 class="w-full border border-amber-300 p-2 rounded-lg text-xs bg-white mb-3">
                                 <option value="next">Undur ke jadwal berikutnya dan geser jadwal selanjutnya</option>
-                                    <option value="custom">Ubah ke tanggal khusus dan geser jadwal selanjutnya</option>
-                                    <option value="advance_only">Majukan hanya pertemuan ini</option>
-                                    <option value="advance_all">Majukan dan geser jadwal selanjutnya</option>
-                            </select><p id="reschedule-target-hint"
-                                class="text-[10px] text-amber-800 mb-3"></p><label
+                                <option value="custom">Ubah ke tanggal khusus dan geser jadwal selanjutnya</option>
+                                <option value="advance_only">Majukan hanya pertemuan ini</option>
+                                <option value="advance_all">Majukan dan geser jadwal selanjutnya</option>
+                            </select>
+                            <p id="reschedule-target-hint" class="text-[10px] text-amber-800 mb-3"></p><label
                                 class="block text-[11px] font-bold text-amber-700 uppercase mb-1">Alasan Perubahan
                                 *</label><input type="text" id="edit-jadwal-reschedule_reason"
-                                class="w-full border border-amber-300 p-2 rounded-lg text-xs"></div>
+                                class="w-full border border-amber-300 p-2 rounded-lg text-xs">
+                        </div>
                     </div>
                 </form>
             </div>
@@ -2443,16 +2684,316 @@
         // ================================================================
         // TAB & ACCORDION NAVIGATION
         // ================================================================
-        function switchTab(tabName) {
-            ['materi', 'modul', 'soal', 'jadwal', 'akses', 'keuangan'].forEach(t => {
-                document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tabName);
-                document.getElementById(`tab-${t}`).className = (t === tabName)
+        const loadedTabs = new Set(['materi']);
+
+        async function switchTab(tabName) {
+            ['materi', 'modul', 'notifikasi', 'soal', 'jadwal', 'akses', 'keuangan'].forEach(t => {
+                document.getElementById(`section-${t}`)?.classList.toggle('hidden', t !== tabName);
+                const tabButton = document.getElementById(`tab-${t}`);
+                if (tabButton) tabButton.className = (t === tabName)
                     ? "pb-3 px-2 sm:px-4 font-bold text-sm border-b-2 border-primary text-primary transition-all flex items-center gap-2"
                     : "pb-3 px-2 sm:px-4 font-bold text-sm border-b-2 border-transparent text-gray-400 hover:text-gray-700 transition-all flex items-center gap-2";
             });
-            if (tabName === 'akses') renderUserAccessTable();
-            else if (tabName === 'keuangan') fetchFinanceData(); // Panggil fetch saat tab dibuka untuk memastikan data terbaru
-            else if (tabName === 'jadwal') fetchSchedules();
+            if (loadedTabs.has(tabName)) {
+                if (tabName === 'akses') renderUserAccessTable();
+                return;
+            }
+
+            loadedTabs.add(tabName);
+            try {
+                if (tabName === 'modul') await fetchModules();
+                else if (tabName === 'soal') await fetchQuizzes();
+                else if (tabName === 'jadwal') await fetchSchedules();
+                else if (tabName === 'akses') await fetchUserAccessList();
+                else if (tabName === 'keuangan') await fetchFinanceData();
+                else if (tabName === 'notifikasi') await fetchAdminNotifications();
+            } catch (error) {
+                loadedTabs.delete(tabName);
+                console.error(`Gagal memuat tab ${tabName}:`, error);
+                showToast(`Tab ${tabName} belum dapat dimuat. Coba buka lagi.`, 'error', 'Pemuatan Tab');
+            }
+        }
+
+        let cachedNotifications = [];
+
+        function renderNotificationCourseOptions() {
+            ['notification-course', 'edit-notification-course'].forEach(id => {
+                const select = document.getElementById(id);
+                if (!select) return;
+                const selectedValue = select.value;
+                select.innerHTML = '<option value="">Pilih materi</option>';
+                cachedCourses.forEach(course => {
+                    const option = document.createElement('option');
+                    option.value = course.course_id;
+                    option.textContent = `${course.title} (${CATEGORY_LABELS[course.category] || String(course.category || '').replace(/(^|[\s_-])([a-z])/gi, (match, gap, letter) => `${gap}${letter.toUpperCase()}`)} · ${course.mode || 'Online'})`;
+                    select.appendChild(option);
+                });
+                if (cachedCourses.some(course => String(course.course_id) === selectedValue)) select.value = selectedValue;
+            });
+        }
+
+        function formatAdminNotificationDate(value) {
+            if (!value) return 'Tidak ditentukan';
+            const date = new Date(value);
+            return Number.isNaN(date.getTime()) ? 'Tanggal tidak valid' : date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function notificationExpiryStatus(item) {
+            return item.expires_at && Date.parse(item.expires_at) <= Date.now()
+                ? 'expired'
+                : item.is_active ? 'active' : 'inactive';
+        }
+
+        async function fetchAdminNotifications() {
+            const list = document.getElementById('notification-admin-list');
+            const errorBox = document.getElementById('notification-admin-error');
+            if (!list || !errorBox) return;
+            errorBox.hidden = true;
+            list.innerHTML = '<p class="rounded-xl bg-gray-50 p-5 text-center text-xs text-gray-500">Memuat notifikasi...</p>';
+            try {
+                const { data, error } = await supabaseClient
+                    .from('notifications')
+                    .select('id,title,message,category,target_audience,target_course_id,action_url,action_label,expires_at,is_active,created_at')
+                    .order('created_at', { ascending: false })
+                    .limit(200);
+                if (error) throw error;
+                cachedNotifications = data || [];
+                renderAdminNotifications();
+            } catch (error) {
+                console.error('Gagal memuat notifikasi admin:', error);
+                cachedNotifications = [];
+                errorBox.textContent = `Notifikasi tidak dapat dimuat: ${error.message || 'Kesalahan Supabase.'}`;
+                errorBox.hidden = false;
+                list.innerHTML = '';
+                document.getElementById('badge-tab-notifikasi').textContent = '0';
+            }
+        }
+
+        function renderAdminNotifications() {
+            const list = document.getElementById('notification-admin-list');
+            if (!list) return;
+            const now = Date.now();
+            const activeCount = cachedNotifications.filter(item => item.is_active && (!item.expires_at || Date.parse(item.expires_at) > now)).length;
+            document.getElementById('badge-tab-notifikasi').textContent = String(activeCount);
+            const categoryFilter = document.getElementById('notification-filter-category').value;
+            const statusFilter = document.getElementById('notification-filter-status').value;
+            const filtered = cachedNotifications.filter(item =>
+                (!categoryFilter || item.category === categoryFilter) &&
+                (!statusFilter || notificationExpiryStatus(item) === statusFilter)
+            );
+            if (!filtered.length) {
+                list.innerHTML = '<p class="rounded-xl bg-gray-50 p-6 text-center text-xs text-gray-500">Tidak ada notifikasi yang sesuai filter.</p>';
+                return;
+            }
+
+            const categories = {
+                materi: ['Materi', 'bg-emerald-50 text-emerald-700'],
+                promo: ['Promo', 'bg-amber-50 text-amber-800'],
+                jadwal: ['Jadwal', 'bg-sky-50 text-sky-700'],
+                pengumuman: ['Pengumuman', 'bg-slate-100 text-slate-700']
+            };
+            const audiences = { all: 'Semua pengguna & tamu', logged_in: 'Siswa login', course: 'Pemilik materi' };
+            list.innerHTML = filtered.map(item => {
+                const category = categories[item.category] || ['Notifikasi', 'bg-gray-100 text-gray-700'];
+                const status = notificationExpiryStatus(item);
+                const statusLabel = status === 'expired' ? 'Kedaluwarsa' : status === 'active' ? 'Aktif' : 'Nonaktif';
+                const statusClass = status === 'active' ? 'bg-emerald-50 text-emerald-700' : status === 'expired' ? 'bg-gray-100 text-gray-600' : 'bg-red-50 text-red-700';
+                const course = cachedCourses.find(entry => String(entry.course_id) === String(item.target_course_id));
+                return `<article class="rounded-xl border border-gray-100 p-3.5 sm:p-4">
+                    <div class="flex items-start gap-3">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5"><span class="rounded-full px-2 py-0.5 text-[9px] font-bold ${category[1]}">${category[0]}</span><span class="rounded-full px-2 py-0.5 text-[9px] font-bold ${statusClass}">${statusLabel}</span></div>
+                            <h4 class="mt-2 break-words text-sm font-extrabold text-gray-800">${escapeHtml(item.title || '')}</h4>
+                            <p class="mt-1 whitespace-pre-line break-words text-xs leading-5 text-gray-600">${escapeHtml(item.message || '')}</p>
+                            <p class="mt-2 text-[10px] leading-5 text-gray-400">Target: ${escapeHtml(audiences[item.target_audience] || item.target_audience || 'Tidak diketahui')}${course ? ` · ${escapeHtml(course.title)}` : ''}<br>Dibuat: ${escapeHtml(formatAdminNotificationDate(item.created_at))} · Berakhir: ${escapeHtml(formatAdminNotificationDate(item.expires_at))}</p>
+                        </div>
+                        <label class="relative inline-flex shrink-0 cursor-pointer items-center" title="${item.is_active ? 'Nonaktifkan' : 'Aktifkan'}">
+                            <input type="checkbox" data-notification-toggle="${escapeHtml(String(item.id))}" ${item.is_active ? 'checked' : ''} class="peer sr-only">
+                            <span class="h-5 w-9 rounded-full bg-gray-300 transition peer-checked:bg-emerald-600"></span>
+                            <span class="pointer-events-none absolute left-0.5 h-4 w-4 rounded-full bg-white shadow transition peer-checked:translate-x-4"></span>
+                        </label>
+                    </div>
+                    <div class="mt-3 flex justify-end gap-2 border-t border-gray-100 pt-3">
+                        <button type="button" data-notification-edit="${escapeHtml(String(item.id))}" class="rounded-lg border border-gray-200 px-3 py-1.5 text-[10px] font-bold text-gray-600 hover:bg-gray-50"><i class="fas fa-pen mr-1"></i>Edit</button>
+                        <button type="button" data-notification-delete="${escapeHtml(String(item.id))}" class="rounded-lg border border-red-100 px-3 py-1.5 text-[10px] font-bold text-red-600 hover:bg-red-50"><i class="fas fa-trash mr-1"></i>Hapus</button>
+                    </div>
+                </article>`;
+            }).join('');
+
+            list.querySelectorAll('[data-notification-toggle]').forEach(input => input.addEventListener('change', async () => {
+                const item = cachedNotifications.find(entry => String(entry.id) === input.dataset.notificationToggle);
+                if (!item) return;
+                const nextValue = input.checked;
+                input.disabled = true;
+                try {
+                    const { error } = await supabaseClient.from('notifications').update({ is_active: nextValue }).eq('id', item.id);
+                    if (error) throw error;
+                    item.is_active = nextValue;
+                    renderAdminNotifications();
+                } catch (error) {
+                    console.error('Gagal mengubah status notifikasi:', error);
+                    input.checked = !nextValue;
+                    input.disabled = false;
+                    showToast(`Status notifikasi tidak berhasil diubah: ${error.message}`, 'error');
+                }
+            }));
+            list.querySelectorAll('[data-notification-edit]').forEach(button => button.addEventListener('click', () => openNotificationEditModal(button.dataset.notificationEdit)));
+            list.querySelectorAll('[data-notification-delete]').forEach(button => button.addEventListener('click', () => deleteAdminNotification(button.dataset.notificationDelete)));
+        }
+
+        function setNotificationAudienceForm(prefix) {
+            const audience = document.getElementById(`${prefix}notification-audience`);
+            const wrapper = document.getElementById(`${prefix}notification-course-wrap`);
+            const select = document.getElementById(`${prefix}notification-course`);
+            const requiresCourse = audience?.value === 'course';
+            wrapper?.classList.toggle('hidden', !requiresCourse);
+            if (select) select.required = requiresCourse;
+        }
+
+        function setNotificationActionPreset() {
+            const preset = document.getElementById('notification-action-preset');
+            const customWrap = document.getElementById('notification-custom-url-wrap');
+            const customUrl = document.getElementById('notification-custom-url');
+            customWrap.classList.toggle('hidden', preset.value !== 'custom');
+            customUrl.required = preset.value === 'custom';
+        }
+
+        function getNotificationActionUrl() {
+            const preset = document.getElementById('notification-action-preset').value;
+            if (preset === 'course') {
+                if (document.getElementById('notification-audience').value !== 'course') {
+                    throw new Error('Gunakan target pemilik materi untuk tautan otomatis ke materi.');
+                }
+                const courseId = document.getElementById('notification-course').value;
+                if (!courseId) throw new Error('Pilih materi target untuk membuat tautan otomatis.');
+                return `halaman_belajar.html?course_id=${encodeURIComponent(courseId)}`;
+            }
+            if (preset === 'custom') return normalizeNotificationActionUrl(document.getElementById('notification-custom-url').value);
+            return preset || null;
+        }
+
+        function normalizeNotificationActionUrl(value) {
+            const raw = String(value || '').trim();
+            if (!raw) return null;
+            if (/^#(?:beranda|katalog|paket|pengajar|kelas-saya|pdf-saya|transaksi|akun|tentang)$/.test(raw)) return raw;
+            let url;
+            try {
+                url = new URL(raw, window.location.href);
+            } catch (error) {
+                throw new Error('Tautan aksi tidak valid.');
+            }
+            if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Tautan aksi hanya boleh berupa halaman internal atau HTTPS.');
+            if (url.origin !== window.location.origin && url.protocol !== 'https:') throw new Error('Tautan eksternal harus menggunakan HTTPS.');
+            return raw;
+        }
+
+        function notificationPayload(prefix, editing = false) {
+            const value = id => document.getElementById(`${prefix}${id}`);
+            const audience = value('notification-audience').value;
+            const expiryValue = value('notification-expires').value;
+            const payload = {
+                title: value('notification-title').value.trim(),
+                category: value('notification-category').value,
+                target_audience: audience,
+                target_course_id: audience === 'course' ? value('notification-course').value : null,
+                message: value('notification-message').value.trim(),
+                action_url: editing ? normalizeNotificationActionUrl(value('notification-action-url').value) : getNotificationActionUrl(),
+                action_label: value('notification-action-label').value.trim() || null,
+                expires_at: expiryValue ? new Date(expiryValue).toISOString() : null,
+                is_active: value('notification-active').checked
+            };
+            if (!payload.title || !payload.message) throw new Error('Judul dan isi pesan wajib diisi.');
+            if (audience === 'course' && !payload.target_course_id) throw new Error('Pilih materi untuk target notifikasi.');
+            return payload;
+        }
+
+        function openNotificationEditModal(notificationId) {
+            const item = cachedNotifications.find(entry => String(entry.id) === String(notificationId));
+            if (!item) return;
+            renderNotificationCourseOptions();
+            document.getElementById('edit-notification-id').value = item.id;
+            document.getElementById('edit-notification-title').value = item.title || '';
+            document.getElementById('edit-notification-category').value = item.category || 'pengumuman';
+            document.getElementById('edit-notification-audience').value = item.target_audience || 'all';
+            document.getElementById('edit-notification-course').value = item.target_course_id || '';
+            document.getElementById('edit-notification-message').value = item.message || '';
+            document.getElementById('edit-notification-action-url').value = item.action_url || '';
+            document.getElementById('edit-notification-action-label').value = item.action_label || '';
+            document.getElementById('edit-notification-expires').value = toLocalDatetimeInput(item.expires_at);
+            document.getElementById('edit-notification-active').checked = Boolean(item.is_active);
+            setNotificationAudienceForm('edit-');
+            document.getElementById('notification-edit-modal').classList.remove('hidden');
+            document.getElementById('notification-edit-modal').classList.add('flex');
+        }
+
+        function closeNotificationEditModal() {
+            const modal = document.getElementById('notification-edit-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function deleteAdminNotification(notificationId) {
+            if (!confirm('Hapus notifikasi ini? Tindakan ini tidak dapat dibatalkan.')) return;
+            try {
+                const { error } = await supabaseClient.from('notifications').delete().eq('id', notificationId);
+                if (error) throw error;
+                showToast('Notifikasi berhasil dihapus.', 'success');
+                await fetchAdminNotifications();
+            } catch (error) {
+                console.error('Gagal menghapus notifikasi:', error);
+                showToast(`Notifikasi tidak dapat dihapus: ${error.message}`, 'error');
+            }
+        }
+
+        function setupNotificationAdmin() {
+            document.getElementById('notification-audience').addEventListener('change', () => setNotificationAudienceForm(''));
+            document.getElementById('edit-notification-audience').addEventListener('change', () => setNotificationAudienceForm('edit-'));
+            document.getElementById('notification-action-preset').addEventListener('change', setNotificationActionPreset);
+            ['notification-filter-category', 'notification-filter-status'].forEach(id => {
+                document.getElementById(id).addEventListener('change', renderAdminNotifications);
+            });
+
+            document.getElementById('add-notification-form').addEventListener('submit', async event => {
+                event.preventDefault();
+                const form = event.currentTarget;
+                const button = document.getElementById('notification-submit');
+                button.disabled = true;
+                try {
+                    const payload = notificationPayload('');
+                    const { error } = await supabaseClient.from('notifications').insert([payload]);
+                    if (error) throw error;
+                    form.reset();
+                    setNotificationAudienceForm('');
+                    setNotificationActionPreset();
+                    showToast('Notifikasi berhasil disimpan.', 'success');
+                    await fetchAdminNotifications();
+                } catch (error) {
+                    console.error('Gagal menyimpan notifikasi:', error);
+                    showToast(`Notifikasi tidak dapat disimpan: ${error.message}`, 'error');
+                } finally {
+                    button.disabled = false;
+                }
+            });
+
+            document.getElementById('edit-notification-form').addEventListener('submit', async event => {
+                event.preventDefault();
+                const button = document.getElementById('edit-notification-submit');
+                const notificationId = document.getElementById('edit-notification-id').value;
+                button.disabled = true;
+                try {
+                    const payload = notificationPayload('edit-', true);
+                    const { error } = await supabaseClient.from('notifications').update(payload).eq('id', notificationId);
+                    if (error) throw error;
+                    closeNotificationEditModal();
+                    showToast('Perubahan notifikasi berhasil disimpan.', 'success');
+                    await fetchAdminNotifications();
+                } catch (error) {
+                    console.error('Gagal memperbarui notifikasi:', error);
+                    showToast(`Perubahan tidak dapat disimpan: ${error.message}`, 'error');
+                } finally {
+                    button.disabled = false;
+                }
+            });
         }
 
         function toggleAccordion(id) {
@@ -2880,6 +3421,7 @@
             const { data, error } = await supabaseClient.from('courses').select('*').order('position', { ascending: true }).order('created_at', { ascending: false });
             if (error) { container.innerHTML = `<p class="text-sm text-red-500 text-center py-4">Gagal memuat: ${error.message}</p>`; return; }
             cachedCourses = data || [];
+            renderNotificationCourseOptions();
 
             editModuleSelect.innerHTML = ''; editQuizSelect.innerHTML = '';
             if (finCourseSelect) finCourseSelect.innerHTML = '<option value="">-- Tanpa Materi (Kas Umum Nuqthah) --</option>';
@@ -3284,24 +3826,24 @@
                     categoryScheduleTable.appendChild(courseContent);
 
                     schedules.forEach(s => {
-                    const dateFormatted = new Date(s.start_time).toLocaleString('id-ID', { timeZone: 'Africa/Cairo', hourCycle: 'h23', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' CLT';
+                        const dateFormatted = new Date(s.start_time).toLocaleString('id-ID', { timeZone: 'Africa/Cairo', hourCycle: 'h23', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' CLT';
 
-                    let statusBadge = '';
-                    if (s.status === 'scheduled') statusBadge = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Terjadwal</span>`;
-                    else if (s.status === 'cancelled') statusBadge = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-200">Dibatalkan</span>`;
-                    else statusBadge = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200">Selesai</span>`;
+                        let statusBadge = '';
+                        if (s.status === 'scheduled') statusBadge = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Terjadwal</span>`;
+                        else if (s.status === 'cancelled') statusBadge = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-red-100 text-red-700 border border-red-200">Dibatalkan</span>`;
+                        else statusBadge = `<span class="px-2 py-1 rounded text-[10px] font-bold bg-gray-100 text-gray-600 border border-gray-200">Selesai</span>`;
 
-                    if (s.is_rescheduled) {
-                        statusBadge += `<br><span class="inline-block mt-1 px-2 py-1 rounded text-[9px] font-bold bg-amber-100 text-amber-700 border border-amber-200"><i class="fas fa-sync-alt mr-1"></i>Reschedule</span>`;
-                    }
+                        if (s.is_rescheduled) {
+                            statusBadge += `<br><span class="inline-block mt-1 px-2 py-1 rounded text-[9px] font-bold bg-amber-100 text-amber-700 border border-amber-200"><i class="fas fa-sync-alt mr-1"></i>Reschedule</span>`;
+                        }
 
-                    const linkHtml = s.meeting_link
-                        ? `<a href="${escapeHtml(s.meeting_link)}" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded bg-blue-50 text-blue-600 hover:bg-blue-100 transition"><i class="fas fa-video text-xs"></i></a>`
-                        : `<span class="text-gray-300">-</span>`;
+                        const linkHtml = s.meeting_link
+                            ? `<a href="${escapeHtml(s.meeting_link)}" target="_blank" class="inline-flex items-center justify-center w-8 h-8 rounded bg-blue-50 text-blue-600 hover:bg-blue-100 transition"><i class="fas fa-video text-xs"></i></a>`
+                            : `<span class="text-gray-300">-</span>`;
 
-                    const tr = document.createElement('tr');
-                    tr.className = `hover:bg-gray-50 transition ${s.status === 'cancelled' ? 'opacity-60 bg-gray-50/50' : ''}`;
-                    tr.innerHTML = `
+                        const tr = document.createElement('tr');
+                        tr.className = `hover:bg-gray-50 transition ${s.status === 'cancelled' ? 'opacity-60 bg-gray-50/50' : ''}`;
+                        tr.innerHTML = `
                         <td class="p-3.5 align-top">
                             <div class="font-bold text-primary text-sm">${escapeHtml(s.title)}</div>
                             ${s.notes ? `<div class="text-[10px] text-amber-600 mt-1"><i class="fas fa-info-circle mr-1"></i>${escapeHtml(s.notes)}</div>` : ''}
@@ -3718,32 +4260,32 @@
                     detailRows.forEach(row => row.classList.toggle('hidden', !shouldExpand));
                 });
                 items.forEach(item => {
-                const isOnline = item.courseMode.toLowerCase() === 'online';
-                const modeBadge = isOnline ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 border border-blue-200"><i class="fas fa-globe mr-1"></i>Online</span>` : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200"><i class="fas fa-building mr-1"></i>Offline</span>`;
-                const dateFormatted = item.unlocked_at ? new Date(item.unlocked_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
-                let waLinkHtml = '';
-                if (item.studentWa) {
-                    let cleanWa = String(item.studentWa).replace(/[^0-9]/g, '');
-                    if (cleanWa.startsWith('08')) cleanWa = '62' + cleanWa.substring(1); else if (cleanWa.startsWith('01') && cleanWa.length === 11) cleanWa = '20' + cleanWa.substring(1);
-                    waLinkHtml = `<a href="https://wa.me/${cleanWa}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-emerald-600 hover:underline font-semibold mt-0.5"><i class="fab fa-whatsapp"></i> ${escapeHtml(item.studentWa)}</a>`;
-                }
-                const toggleBtnHtml = item.isActive
-                    ? `<button type="button" onclick="toggleStudentAccess('${item.id}', '${escapeHtml(item.studentEmail)}', '${escapeHtml(item.course_id)}', true)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm transition cursor-pointer"><span class="w-3.5 h-3.5 rounded-full bg-white shadow"></span><span>ON (Aktif)</span></button>`
-                    : `<button type="button" onclick="toggleStudentAccess('${item.id}', '${escapeHtml(item.studentEmail)}', '${escapeHtml(item.course_id)}', false)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 font-bold text-[11px] transition cursor-pointer"><span>OFF (Diblokir)</span><span class="w-3.5 h-3.5 rounded-full bg-red-600 shadow"></span></button>`;
-                const tr = document.createElement('tr');
-                tr.className = `transition ${isExpanded ? '' : 'hidden'} ${item.isActive ? 'hover:bg-gray-50 bg-white' : 'bg-red-50/40 hover:bg-red-50/70'}`;
-                tr.innerHTML = `<td class="p-3.5 align-top"><div class="font-bold text-gray-900 text-sm">${escapeHtml(item.studentName)}</div><div class="text-[11px] text-gray-500">${escapeHtml(item.studentEmail)}</div>${waLinkHtml}</td><td class="p-3.5 align-top"><div class="font-bold text-primary text-xs sm:text-sm">${escapeHtml(item.courseTitle)}</div>${item.courseCategory ? `<div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(item.courseCategory)}</div>` : ''}<div class="text-[10px] text-gray-400 font-mono mt-0.5">${escapeHtml(item.course_id)}</div></td><td class="p-3.5 align-middle text-center">${modeBadge}</td><td class="p-3.5 align-top"><div class="text-[11px] font-semibold text-gray-700">${dateFormatted}</div><div class="text-[10px] font-mono text-gray-400 mt-0.5">${escapeHtml(item.order_id || 'MANUAL')}</div></td><td class="p-3.5 align-middle text-center">${toggleBtnHtml}</td><td class="p-3.5 align-middle text-center"><button type="button" onclick="deleteStudentAccess('${item.id}', '${escapeHtml(item.studentEmail)}', '${escapeHtml(item.course_id)}')" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 inline-flex items-center justify-center transition"><i class="fas fa-trash-alt text-xs"></i></button></td>`;
-                const actionCell = tr.lastElementChild;
-                const editButton = document.createElement('button');
-                editButton.type = 'button';
-                editButton.className = 'w-8 h-8 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 inline-flex items-center justify-center transition mr-1';
-                editButton.title = 'Edit data siswa';
-                editButton.setAttribute('aria-label', `Edit data ${item.studentName}`);
-                editButton.innerHTML = '<i class="fas fa-pen text-xs"></i>';
-                editButton.addEventListener('click', () => openEditStudentModal(item));
-                actionCell.insertBefore(editButton, actionCell.firstChild);
-                tbody.appendChild(tr);
-                detailRows.push(tr);
+                    const isOnline = item.courseMode.toLowerCase() === 'online';
+                    const modeBadge = isOnline ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 border border-blue-200"><i class="fas fa-globe mr-1"></i>Online</span>` : `<span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700 border border-orange-200"><i class="fas fa-building mr-1"></i>Offline</span>`;
+                    const dateFormatted = item.unlocked_at ? new Date(item.unlocked_at).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+                    let waLinkHtml = '';
+                    if (item.studentWa) {
+                        let cleanWa = String(item.studentWa).replace(/[^0-9]/g, '');
+                        if (cleanWa.startsWith('08')) cleanWa = '62' + cleanWa.substring(1); else if (cleanWa.startsWith('01') && cleanWa.length === 11) cleanWa = '20' + cleanWa.substring(1);
+                        waLinkHtml = `<a href="https://wa.me/${cleanWa}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-emerald-600 hover:underline font-semibold mt-0.5"><i class="fab fa-whatsapp"></i> ${escapeHtml(item.studentWa)}</a>`;
+                    }
+                    const toggleBtnHtml = item.isActive
+                        ? `<button type="button" onclick="toggleStudentAccess('${item.id}', '${escapeHtml(item.studentEmail)}', '${escapeHtml(item.course_id)}', true)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[11px] shadow-sm transition cursor-pointer"><span class="w-3.5 h-3.5 rounded-full bg-white shadow"></span><span>ON (Aktif)</span></button>`
+                        : `<button type="button" onclick="toggleStudentAccess('${item.id}', '${escapeHtml(item.studentEmail)}', '${escapeHtml(item.course_id)}', false)" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 font-bold text-[11px] transition cursor-pointer"><span>OFF (Diblokir)</span><span class="w-3.5 h-3.5 rounded-full bg-red-600 shadow"></span></button>`;
+                    const tr = document.createElement('tr');
+                    tr.className = `transition ${isExpanded ? '' : 'hidden'} ${item.isActive ? 'hover:bg-gray-50 bg-white' : 'bg-red-50/40 hover:bg-red-50/70'}`;
+                    tr.innerHTML = `<td class="p-3.5 align-top"><div class="font-bold text-gray-900 text-sm">${escapeHtml(item.studentName)}</div><div class="text-[11px] text-gray-500">${escapeHtml(item.studentEmail)}</div>${waLinkHtml}</td><td class="p-3.5 align-top"><div class="font-bold text-primary text-xs sm:text-sm">${escapeHtml(item.courseTitle)}</div>${item.courseCategory ? `<div class="text-[10px] text-gray-500 mt-0.5">${escapeHtml(item.courseCategory)}</div>` : ''}<div class="text-[10px] text-gray-400 font-mono mt-0.5">${escapeHtml(item.course_id)}</div></td><td class="p-3.5 align-middle text-center">${modeBadge}</td><td class="p-3.5 align-top"><div class="text-[11px] font-semibold text-gray-700">${dateFormatted}</div><div class="text-[10px] font-mono text-gray-400 mt-0.5">${escapeHtml(item.order_id || 'MANUAL')}</div></td><td class="p-3.5 align-middle text-center">${toggleBtnHtml}</td><td class="p-3.5 align-middle text-center"><button type="button" onclick="deleteStudentAccess('${item.id}', '${escapeHtml(item.studentEmail)}', '${escapeHtml(item.course_id)}')" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 inline-flex items-center justify-center transition"><i class="fas fa-trash-alt text-xs"></i></button></td>`;
+                    const actionCell = tr.lastElementChild;
+                    const editButton = document.createElement('button');
+                    editButton.type = 'button';
+                    editButton.className = 'w-8 h-8 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 inline-flex items-center justify-center transition mr-1';
+                    editButton.title = 'Edit data siswa';
+                    editButton.setAttribute('aria-label', `Edit data ${item.studentName}`);
+                    editButton.innerHTML = '<i class="fas fa-pen text-xs"></i>';
+                    editButton.addEventListener('click', () => openEditStudentModal(item));
+                    actionCell.insertBefore(editButton, actionCell.firstChild);
+                    tbody.appendChild(tr);
+                    detailRows.push(tr);
                 });
             });
         }
@@ -4362,9 +4904,30 @@
             const selectedSectionId = document.getElementById('module-section').value;
             const selectedSection = cachedModuleSections.find(section => String(section.id) === String(selectedSectionId));
             const newMod = { course_id: selectedCourseId, section_id: selectedSection?.id || null, section_name: selectedSection?.name || '', section_instructor: selectedSection?.instructor || '', title: document.getElementById('module-title').value.trim(), youtube_url: document.getElementById('module-youtube').value.trim(), description: document.getElementById('module-desc').value.trim(), stop_time: parseInt(document.getElementById('module-stoptime').value) || 0, is_free_trial: document.getElementById('module-freetrial').value === 'true', position: nextPos };
+            const notificationEnabled = document.getElementById('module-notify-students').checked;
             try {
                 const { error } = await supabaseClient.from('modules').insert([newMod]); if (error) throw error;
-                showToast('Modul video berhasil ditambahkan!', 'success');
+                let notificationWarning = '';
+                if (notificationEnabled) {
+                    try {
+                        const { error: notificationError } = await supabaseClient.from('notifications').insert([{
+                            title: `Pertemuan Baru: ${newMod.title}`,
+                            category: 'materi',
+                            target_audience: 'course',
+                            target_course_id: selectedCourseId,
+                            message: `Sesi video "${newMod.title}" telah ditambahkan. Yuk mulai belajar!`,
+                            action_url: `halaman_belajar.html?course_id=${encodeURIComponent(selectedCourseId)}`,
+                            action_label: 'Mulai Belajar',
+                            is_active: true
+                        }]);
+                        if (notificationError) throw notificationError;
+                    } catch (notificationError) {
+                        console.error('Modul tersimpan, tetapi notifikasi otomatis gagal:', notificationError);
+                        notificationWarning = `Modul tersimpan, tetapi notifikasi otomatis gagal: ${notificationError.message}`;
+                    }
+                }
+                if (notificationWarning) showToast(notificationWarning, 'warning');
+                else showToast(notificationEnabled ? 'Modul video berhasil ditambahkan dan notifikasi dikirim.' : 'Modul video berhasil ditambahkan!', 'success');
                 document.getElementById('module-title').value = ''; document.getElementById('module-youtube').value = ''; document.getElementById('module-desc').value = ''; document.getElementById('module-stoptime').value = '0';
                 await fetchModules();
             } catch (error) { showToast('Gagal menyimpan modul: ' + error.message, 'error'); }
@@ -4750,7 +5313,13 @@
             catch (error) { showToast('Gagal menghapus soal: ' + error.message, 'error'); }
         }
 
-        async function init() { await fetchCourses(); await fetchModules(); await fetchQuizzes(); await fetchUserAccessList(); await fetchFinanceData(); await fetchSchedules(); }
+        async function init() {
+            setupNotificationAdmin();
+            await fetchCourses();
+            loadedTabs.clear();
+            loadedTabs.add('materi');
+            switchTab('materi');
+        }
 
         init();
     </script>

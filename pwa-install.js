@@ -21,14 +21,12 @@
             bottom: calc(1rem + var(--pwa-mini-player-height, 200px) + 0.75rem + env(safe-area-inset-bottom));
         }
         #pwa-floating-actions[hidden],
-        #pwa-install-button[hidden],
         #pwa-access-action[hidden] { display: none; }
         #pwa-access-action {
             position: relative;
             pointer-events: auto;
         }
-        #pwa-access-button,
-        #pwa-install-button {
+        #pwa-access-button {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -43,50 +41,11 @@
             white-space: nowrap;
             pointer-events: auto;
         }
-        #pwa-install-button {
-            background: #0f4a3a;
-        }
-        #pwa-install-button:hover { background: #17634e; }
         #pwa-access-button { background: #c9a227; }
         #pwa-access-button:hover { background: #ad861b; }
-        #pwa-install-button:focus-visible,
-        #pwa-access-button:focus-visible,
-        #pwa-install-close:focus-visible {
+        #pwa-access-button:focus-visible {
             outline: 3px solid #c9a227;
             outline-offset: 3px;
-        }
-        #pwa-install-help[hidden] { display: none; }
-        #pwa-secure-payment {
-            position: absolute;
-            right: 0;
-            bottom: calc(100% + 0.65rem);
-            width: max-content;
-            max-width: min(17rem, calc(100vw - 2rem));
-            padding: 0.65rem 0.8rem;
-            border: 1px solid #dce9e3;
-            border-radius: 0.85rem;
-            background: #fff;
-            color: #234b36;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
-            font: 600 0.72rem/1.4 system-ui, sans-serif;
-            pointer-events: none;
-        }
-        #pwa-secure-payment::after {
-            position: absolute;
-            right: 1.15rem;
-            bottom: -0.35rem;
-            width: 0.65rem;
-            height: 0.65rem;
-            border-right: 1px solid #dce9e3;
-            border-bottom: 1px solid #dce9e3;
-            background: #fff;
-            content: "";
-            transform: rotate(45deg);
-        }
-        #pwa-secure-payment strong {
-            display: block;
-            margin-bottom: 0.1rem;
-            font-size: 0.75rem;
         }
         #pwa-install-help {
             position: fixed;
@@ -99,37 +58,103 @@
             font-family: system-ui, sans-serif;
         }
         #pwa-install-card {
+            position: relative;
             width: min(100%, 25rem);
-            border-radius: 1rem;
+            border-radius: 1.5rem;
             padding: 1.25rem;
             background: #fff;
             color: #1f2937;
             box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
         }
+        #pwa-install-handle {
+            width: 2.5rem;
+            height: .25rem;
+            margin: 0 auto 1rem;
+            border-radius: 9999px;
+            background: #e5e7eb;
+        }
         #pwa-install-card h2 {
             margin: 0 2rem 0.5rem 0;
-            color: #0f4a3a;
+            color: #1e4d3e;
             font-size: 1.15rem;
             font-weight: 700;
         }
         #pwa-install-card p,
         #pwa-install-card li { font-size: 0.9rem; line-height: 1.5; }
         #pwa-install-steps { margin: 0.75rem 0 1rem; padding-left: 1.4rem; }
-        #pwa-install-close {
-            float: right;
+        #pwa-install-help[data-platform="ios"] #pwa-install-steps {
+            margin: 1rem 0;
+            padding: .875rem .875rem .875rem 2rem;
+            border-radius: .75rem;
+            background: #f6f7f4;
+        }
+        #pwa-install-benefits {
+            display: grid;
+            gap: .55rem;
+            margin: 1rem 0;
+            padding: 0;
+            list-style: none;
+        }
+        #pwa-install-benefits li { display: flex; align-items: center; gap: .65rem; color: #556560; font-size: .82rem; }
+        #pwa-install-benefits i { color: #1e4d3e; }
+        #pwa-install-actions { display: grid; gap: .65rem; margin-top: 1rem; }
+        #pwa-install-confirm {
+            width: 100%;
             border: 0;
-            border-radius: 0.5rem;
-            padding: 0.4rem 0.65rem;
-            background: #f3f4f6;
-            color: #374151;
+            border-radius: .8rem;
+            padding: .8rem 1rem;
+            background: #1e4d3e;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        #pwa-install-dismiss {
+            justify-self: center;
+            border: 0;
+            padding: .3rem .6rem;
+            background: transparent;
+            color: #71807a;
+            font-size: .8rem;
             font-weight: 600;
             cursor: pointer;
         }
+        #pwa-install-confirm[hidden],
+        #pwa-install-dismiss[hidden] { display: none; }
+        #pwa-install-close {
+            position: absolute;
+            top: .8rem;
+            right: .8rem;
+            display: grid;
+            width: 2rem;
+            height: 2rem;
+            place-items: center;
+            border: 0;
+            border-radius: 9999px;
+            background: transparent;
+            color: #9ca3af;
+            font-size: 1.6rem;
+            line-height: 1;
+            cursor: pointer;
+        }
+        #pwa-install-close:hover { color: #4b5563; }
+        @media (max-width: 640px) {
+            #pwa-install-help {
+                align-items: end;
+                padding: 0;
+                background: rgba(15, 23, 42, .48);
+                backdrop-filter: blur(7px);
+            }
+            #pwa-install-card {
+                width: 100%;
+                max-height: min(85vh, 42rem);
+                overflow-y: auto;
+                border-radius: 1.5rem 1.5rem 0 0;
+                padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+            }
+        }
         @media (max-width: 380px) {
             #pwa-floating-actions { right: max(0.55rem, env(safe-area-inset-right)); gap: 0.4rem; }
-            #pwa-access-button,
-            #pwa-install-button { gap: 0.35rem; padding: 0.72rem 0.7rem; font-size: 0.75rem; }
-            #pwa-secure-payment { font-size: 0.68rem; }
+            #pwa-access-button { gap: 0.35rem; padding: 0.72rem 0.7rem; font-size: 0.75rem; }
         }
         .pwa-access-source-hidden { display: none !important; }
         @media (max-width: 640px) {
@@ -158,18 +183,12 @@
                 min-height: 3.5rem;
                 border-radius: 0;
             }
-            #pwa-floating-actions.has-access-action #pwa-install-button {
-                width: auto;
-                flex: 0 0 auto;
-                padding: 0 0.85rem;
-                min-height: 3.5rem;
-                border-radius: 0;
-            }
-            #pwa-floating-actions.has-access-action #pwa-secure-payment {
-                right: 0.6rem;
-                bottom: calc(100% + 0.65rem);
-            }
         }
+        #pwa-install-close:focus-visible {
+            outline: 2px solid #1e4d3e;
+            outline-offset: 2px;
+        }
+        #pwa-install-help[hidden] { display: none; }
     `;
     document.head.appendChild(styles);
 
@@ -181,22 +200,13 @@
     accessAction.id = 'pwa-access-action';
     accessAction.hidden = true;
     accessAction.innerHTML = `
-        <div id="pwa-secure-payment" role="note">
-            <strong><i class="fas fa-shield-halved" aria-hidden="true"></i> Secure Payment</strong>
-            Pembayaran diproses dengan aman melalui Midtrans.
-        </div>
         <button id="pwa-access-button" type="button" aria-label="Buka akses materi">
             <i class="fas fa-lock-open" aria-hidden="true"></i>
             <span id="pwa-access-label">Buka Akses Sekarang</span>
         </button>
     `;
 
-    const button = document.createElement('button');
-    button.id = 'pwa-install-button';
-    button.type = 'button';
-    button.setAttribute('aria-label', 'Instal Nuqthah sebagai aplikasi');
-    button.innerHTML = '<i class="fas fa-download" aria-hidden="true"></i><span>Instal</span>';
-    floatingActions.append(accessAction, button);
+    floatingActions.append(accessAction);
 
     const help = document.createElement('div');
     help.id = 'pwa-install-help';
@@ -206,25 +216,63 @@
     help.setAttribute('aria-labelledby', 'pwa-install-title');
     help.innerHTML = `
         <section id="pwa-install-card">
-            <button id="pwa-install-close" type="button">Tutup</button>
-            <h2 id="pwa-install-title">Instal Nuqthah</h2>
+            <div id="pwa-install-handle" aria-hidden="true"></div>
+            <button id="pwa-install-close" type="button" aria-label="Tutup panduan instalasi">&times;</button>
+            <div class="mb-4 flex items-center gap-3 pr-8">
+                <img src="https://userkv.r2.mayar.id/landing-page/assets/nuqthah-kind-kingdom-2402/2ef2247a_file_0000000005ac82469e639ea2dfd71b0e.png" alt="" width="48" height="48" style="width:3rem;height:3rem;object-fit:cover;border-radius:1rem;box-shadow:0 1px 3px rgba(0,0,0,.12)">
+                <div><h2 id="pwa-install-title">Pasang Aplikasi Nuqthah</h2><small style="color:#71807a">Gratis · akses cepat dari layar utama</small></div>
+            </div>
             <p id="pwa-install-description"></p>
+            <ul id="pwa-install-benefits">
+                <li><i class="fas fa-bolt" aria-hidden="true"></i> Akses ruang belajar lebih cepat</li>
+                <li><i class="fas fa-mobile-screen-button" aria-hidden="true"></i> Pengalaman nyaman di perangkat Anda</li>
+                <li><i class="fas fa-book-open" aria-hidden="true"></i> Materi dan progres tetap mudah dijangkau</li>
+            </ul>
             <ol id="pwa-install-steps"></ol>
+            <div id="pwa-install-actions">
+                <button id="pwa-install-confirm" type="button">Install Sekarang</button>
+                <button id="pwa-install-dismiss" type="button">Nanti saja</button>
+            </div>
         </section>
     `;
 
     document.body.append(floatingActions, help);
 
     const closeButton = document.getElementById('pwa-install-close');
+    const installConfirmButton = document.getElementById('pwa-install-confirm');
+    const installDismissButton = document.getElementById('pwa-install-dismiss');
+    const installTriggers = [...document.querySelectorAll('[data-pwa-install-trigger]')];
     const description = document.getElementById('pwa-install-description');
     const steps = document.getElementById('pwa-install-steps');
     const accessButton = document.getElementById('pwa-access-button');
     const accessLabel = document.getElementById('pwa-access-label');
     let updateScheduled = false;
     let hiddenInlineAccessButton = null;
+    let installHelpDismissed = false;
+    let focusBeforeInstallHelp = null;
+    const installHelpDismissalKey = 'nuqthah-pwa-install-help-dismissed';
+
+    function wasInstallHelpDismissed() {
+        if (installHelpDismissed) return true;
+        try {
+            installHelpDismissed = localStorage.getItem(installHelpDismissalKey) === 'true';
+        } catch (error) {
+            console.warn('Preferensi bantuan instalasi tidak dapat dibaca:', error);
+        }
+        return installHelpDismissed;
+    }
+
+    function rememberInstallHelpDismissal() {
+        installHelpDismissed = true;
+        try {
+            localStorage.setItem(installHelpDismissalKey, 'true');
+        } catch (error) {
+            console.warn('Preferensi penutupan bantuan instalasi tidak dapat disimpan:', error);
+        }
+    }
 
     function hideInstallButton() {
-        button.hidden = true;
+        installTriggers.forEach(trigger => { trigger.hidden = true; });
         scheduleFloatingActionsUpdate();
     }
 
@@ -260,7 +308,6 @@
 
     function updateFloatingActions() {
         updateScheduled = false;
-        const installed = isInstalled();
         const modalOpen = isCheckoutModalOpen();
         const target = modalOpen ? null : findVisibleAccessButton();
         if (hiddenInlineAccessButton &&
@@ -273,8 +320,7 @@
             hiddenInlineAccessButton = target;
         }
         accessAction.hidden = !target;
-        button.hidden = installed;
-        floatingActions.hidden = modalOpen || (!target && button.hidden);
+        floatingActions.hidden = modalOpen || !target;
         floatingActions.classList.toggle('has-access-action', Boolean(target) && !modalOpen);
         const miniPlayer = document.querySelector('.nuqthah-player-wrapper.is-mini-player');
         const isDesktopLayout = window.matchMedia('(min-width: 641px)').matches;
@@ -317,24 +363,28 @@
         const userAgent = navigator.userAgent || '';
         const isIOS = /iPad|iPhone|iPod/.test(userAgent) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        const isSafari = /Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS|Edg|OPR|Android/i.test(userAgent);
         const isAndroid = /Android/i.test(userAgent);
         const isLemur = /Lemur/i.test(userAgent);
 
-        if (isIOS) {
+        if (isIOS || isSafari) {
             return {
-                description: 'Di iPhone atau iPad, instalasi dilakukan melalui Safari dan perlu dikonfirmasi oleh Anda.',
-                steps: [
-                    'Buka situs ini di Safari.',
-                    'Ketuk tombol Bagikan (ikon kotak dengan panah ke atas).',
-                    'Pilih “Tambahkan ke Layar Utama”, lalu ketuk “Tambah”.'
-                ]
+                platform: 'ios',
+                description: isIOS
+                    ? 'Di iPhone atau iPad, pasang aplikasi melalui menu Bagikan di Safari.'
+                    : 'Di Safari pada Mac, gunakan menu File untuk menambahkan aplikasi ke Dock.',
+                steps: isIOS
+                    ? ['Buka situs ini di Safari.', 'Ketuk tombol Bagikan.', 'Pilih “Tambahkan ke Layar Utama”, lalu ketuk “Tambah”.']
+                    : ['Buka situs ini di Safari.', 'Pilih File > Add to Dock.', 'Konfirmasi penambahan aplikasi.']
             };
         }
         if (isAndroid) {
             if (isLemur) {
                 return {
+                    platform: 'android',
                     description: 'Lemur hanya dapat menampilkan instalasi langsung jika versi browser mendukung pemasangan PWA. Jika dialog tidak muncul, coba menu Lemur.',
                     steps: [
+                        'Jika aplikasi Nuqthah sebelumnya sudah terpasang lewat Google Chrome, hapus/uninstall instalasi versi Chrome terlebih dahulu.',
                         'Buka menu Lemur (ikon tiga titik).',
                         'Pilih “Tambahkan ke layar utama” atau “Instal aplikasi”, jika tersedia.',
                         'Konfirmasi pemasangan. Jika pilihan tersebut tidak tersedia, buka halaman ini di Chrome lalu tekan tombol Instal Aplikasi.'
@@ -342,6 +392,7 @@
                 };
             }
             return {
+                platform: 'android',
                 description: 'Jika dialog instalasi tidak muncul, gunakan menu browser untuk menambahkan aplikasi.',
                 steps: [
                     'Buka menu browser (ikon tiga titik).',
@@ -351,6 +402,7 @@
             };
         }
         return {
+            platform: 'desktop',
             description: 'Browser ini tidak menyediakan dialog instalasi otomatis untuk halaman ini.',
             steps: [
                 'Gunakan Chrome atau Microsoft Edge pada komputer.',
@@ -362,7 +414,13 @@
 
     function openInstallHelp() {
         const instructions = getInstallInstructions();
+        focusBeforeInstallHelp = document.activeElement;
+        const isManualInstall = instructions.platform === 'ios';
+        help.dataset.platform = instructions.platform;
         description.textContent = instructions.description;
+        installConfirmButton.textContent = isManualInstall ? 'Mengerti' : 'Install Sekarang';
+        installConfirmButton.hidden = !isManualInstall && !deferredInstallPrompt;
+        installDismissButton.hidden = isManualInstall;
         steps.replaceChildren(...instructions.steps.map(text => {
             const item = document.createElement('li');
             item.textContent = text;
@@ -374,10 +432,19 @@
 
     function closeInstallHelp() {
         help.hidden = true;
-        button.focus();
+        rememberInstallHelpDismissal();
+        if (focusBeforeInstallHelp?.isConnected && focusBeforeInstallHelp.getClientRects().length) {
+            focusBeforeInstallHelp.focus();
+        } else {
+            const visibleTrigger = installTriggers.find(trigger =>
+                !trigger.hidden && trigger.getClientRects().length > 0
+            );
+            visibleTrigger?.focus();
+        }
+        focusBeforeInstallHelp = null;
     }
 
-    button.addEventListener('click', async () => {
+    async function promptInstallation() {
         if (!deferredInstallPrompt) {
             openInstallHelp();
             return;
@@ -385,7 +452,7 @@
 
         const installPrompt = deferredInstallPrompt;
         deferredInstallPrompt = null;
-        button.disabled = true;
+        installTriggers.forEach(trigger => { trigger.disabled = true; });
         try {
             await installPrompt.prompt();
             await installPrompt.userChoice;
@@ -393,9 +460,14 @@
             console.error('Dialog instalasi Nuqthah gagal dibuka:', error);
             openInstallHelp();
         } finally {
-            button.disabled = false;
+            installTriggers.forEach(trigger => {
+                trigger.disabled = false;
+                trigger.hidden = isInstalled() || !deferredInstallPrompt;
+            });
         }
-    });
+    }
+
+    installTriggers.forEach(trigger => trigger.addEventListener('click', promptInstallation));
 
     accessButton.addEventListener('click', () => {
         const target = findVisibleAccessButton();
@@ -407,6 +479,16 @@
     });
 
     closeButton.addEventListener('click', closeInstallHelp);
+    installDismissButton.addEventListener('click', closeInstallHelp);
+    installConfirmButton.addEventListener('click', () => {
+        if (help.dataset.platform === 'ios') {
+            closeInstallHelp();
+        } else if (deferredInstallPrompt) {
+            closeInstallHelp();
+            promptInstallation();
+        }
+        else closeInstallHelp();
+    });
     help.addEventListener('click', event => {
         if (event.target === help) closeInstallHelp();
     });
@@ -417,6 +499,11 @@
     window.addEventListener('beforeinstallprompt', event => {
         event.preventDefault();
         deferredInstallPrompt = event;
+        if (installTriggers.length) {
+            installTriggers.forEach(trigger => { trigger.hidden = isInstalled(); });
+        } else if (!wasInstallHelpDismissed()) {
+            window.setTimeout(openInstallHelp, 800);
+        }
     });
     window.addEventListener('appinstalled', () => {
         appInstalled = true;
@@ -432,11 +519,24 @@
     } else {
         displayModeQuery.addListener(scheduleFloatingActionsUpdate);
     }
-    new MutationObserver(scheduleFloatingActionsUpdate).observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ['class', 'hidden', 'style']
-    });
+    const hasAccessButtons = document.getElementById('practice-access-button') || document.getElementById('course-access-button');
+    if (hasAccessButtons) {
+        new MutationObserver(scheduleFloatingActionsUpdate).observe(document.body, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'hidden', 'style']
+        });
+    }
     scheduleFloatingActionsUpdate();
+
+    if (installTriggers.length) {
+        const scheduleInstallHelpFallback = () => window.setTimeout(() => {
+            if (!deferredInstallPrompt && !isInstalled() && !wasInstallHelpDismissed()) {
+                openInstallHelp();
+            }
+        }, 6000);
+        if (document.readyState === 'complete') scheduleInstallHelpFallback();
+        else window.addEventListener('load', scheduleInstallHelpFallback, { once: true });
+    }
 })();

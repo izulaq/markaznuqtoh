@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-const { timingSafeEqual } = require('crypto');
+const { timingSafeEqual, createCipheriv, createDecipheriv, randomBytes, createHash } = require('crypto');
 require('dotenv').config();
 const midtransClient = require('midtrans-client');
 const isMidtransProduction = process.env.MIDTRANS_IS_PRODUCTION === 'true';
@@ -328,6 +328,99 @@ const supabaseAdmin = createClient(
     process.env.SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY
 );
+
+function encryptDriveToken(payload) {
+    const key = createHash('sha256').update(process.env.DRIVE_TOKEN_SECRET).digest();
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, iv);
+    const encrypted = Buffer.concat([cipher.update(JSON.stringify(payload), 'utf8'), cipher.final()]);
+    return [iv, cipher.getAuthTag(), encrypted].map(part => part.toString('base64url')).join('.');
+}
+
+function decryptDriveToken(tokenString) {
+    if (typeof tokenString !== 'string' || tokenString.length > 16384) throw new Error('Token tidak valid.');
+    const parts = tokenString.split('.');
+    if (parts.length !== 3 || parts.some(part => !/^[A-Za-z0-9_-]+$/.test(part))) throw new Error('Token tidak valid.');
+    const [iv, tag, encrypted] = parts.map(part => Buffer.from(part, 'base64url'));
+    if (iv.length !== 12 || tag.length !== 16) throw new Error('Token tidak valid.');
+    const key = createHash('sha256').update(process.env.DRIVE_TOKEN_SECRET).digest();
+    const decipher = createDecipheriv('aes-256-gcm', key, iv);
+    decipher.setAuthTag(tag);
+    return JSON.parse(Buffer.concat([decipher.update(encrypted), decipher.final()]).toString('utf8'));
+}
+
+async function verifyDriveUser(req, res) {
+    const match = /^Bearer\s+(\S+)$/i.exec(req.get('Authorization') || '');
+    if (!match) {
+        res.status(401).json({ error: 'Sesi tidak valid.' });
+        return null;
+    }
+    const { data, error } = await supabaseAdmin.auth.getUser(match[1]);
+    if (error || !data.user?.id || !data.user?.email) {
+        res.status(401).json({ error: 'Sesi tidak valid.' });
+        return null;
+    }
+    return data.user;
+}
+
+app.post('/api/google-drive/seal-refresh-token', async (req, res) => {
+    if (!process.env.DRIVE_TOKEN_SECRET) return res.status(503).json({ error: 'Sinkronisasi Drive belum dikonfigurasi.' });
+    try {
+        const user = await verifyDriveUser(req, res);
+        if (!user) return;
+        const refreshToken = req.body?.refresh_token;
+        if (typeof refreshToken !== 'string' || !refreshToken.trim() || refreshToken.length > 8192) {
+            return res.status(400).json({ error: 'Refresh token tidak valid.' });
+        }
+        return res.json({ sealed_token: encryptDriveToken({ uid: user.id, email: user.email.trim().toLowerCase(), rt: refreshToken }) });
+    } catch (error) {
+        console.error('Gagal menyimpan token Drive:', error.message);
+        return res.status(500).json({ error: 'Token Drive tidak dapat diproses.' });
+    }
+});
+
+app.post('/api/google-drive/refresh-token', async (req, res) => {
+    if (!process.env.DRIVE_TOKEN_SECRET || !process.env.GOOGLE_CLIENT_ID || !process.env.GOOGLE_CLIENT_SECRET) {
+        return res.status(503).json({ error: 'Sinkronisasi Drive belum dikonfigurasi.' });
+    }
+    try {
+        const user = await verifyDriveUser(req, res);
+        if (!user) return;
+        let payload;
+        try {
+            payload = decryptDriveToken(req.body?.sealed_token);
+            if (!payload || payload.uid !== user.id || payload.email !== user.email.trim().toLowerCase() ||
+                typeof payload.rt !== 'string' || !payload.rt.trim()) throw new Error('Token tidak cocok.');
+        } catch (error) {
+            return res.status(401).json({ needs_reconnect: true });
+        }
+        const response = await fetch('https://oauth2.googleapis.com/token', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({
+                grant_type: 'refresh_token',
+                refresh_token: payload.rt,
+                client_id: process.env.GOOGLE_CLIENT_ID,
+                client_secret: process.env.GOOGLE_CLIENT_SECRET
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) {
+            if (result.error === 'invalid_grant' || response.status === 401 || response.status === 403) {
+                return res.status(401).json({ needs_reconnect: true });
+            }
+            console.error('Google menolak pembaruan token Drive:', result.error || response.status);
+            return res.status(502).json({ error: 'Google Drive belum dapat dihubungi.' });
+        }
+        if (typeof result.access_token !== 'string' || !result.access_token) {
+            return res.status(502).json({ error: 'Respons token Google tidak valid.' });
+        }
+        return res.json({ access_token: result.access_token, expires_in: result.expires_in });
+    } catch (error) {
+        console.error('Gagal memperbarui token Drive:', error.message);
+        return res.status(502).json({ error: 'Token Drive belum dapat diperbarui.' });
+    }
+});
 
 // Inisialisasi Midtrans Snap API Client
 let snap = new midtransClient.Snap({

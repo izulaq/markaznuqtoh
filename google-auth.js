@@ -1,6 +1,23 @@
 (function () {
     const CURRENT_USER_KEY = 'nuqthah_current_user';
     const DRIVE_TOKEN_KEY = 'nuqthah_google_drive_token';
+    const SEALED_DRIVE_REFRESH_KEY = 'nuqthah_google_drive_sealed_rt';
+    const DRIVE_API = 'https://markaznuqtoh.vercel.app/api/google-drive';
+    let supabaseClient = null;
+    let authGeneration = 0;
+    let activeAuthId = null;
+    const sealTasks = new Map();
+    const refreshTasks = new Map();
+
+    function trackSession(session) {
+        const nextId = session?.user?.id || null;
+        if (activeAuthId && activeAuthId !== nextId) {
+            authGeneration++;
+            sealTasks.clear();
+            refreshTasks.clear();
+        }
+        activeAuthId = nextId;
+    }
 
     const OAUTH_URL_PARAMS = [
         'access_token',
@@ -50,6 +67,12 @@
         const token = session?.provider_token;
         const email = String(session?.user?.email || '').trim().toLowerCase();
         if (!token || !email) return;
+        try {
+            const existing = JSON.parse(localStorage.getItem(DRIVE_TOKEN_KEY) || 'null');
+            if (existing?.token === token && existing?.email === email) return;
+        } catch (error) {
+            console.warn('Token Google Drive tersimpan tidak valid:', error);
+        }
         localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
             token,
             email,
@@ -74,6 +97,80 @@
 
     function clearDriveAccessToken() {
         localStorage.removeItem(DRIVE_TOKEN_KEY);
+    }
+
+    function sealDriveRefreshToken(session) {
+        const email = String(session?.user?.email || '').trim().toLowerCase();
+        if (!email || !session?.provider_refresh_token || !session?.access_token) return;
+        if (sealTasks.has(email)) return;
+        const generation = authGeneration;
+        const task = (async () => {
+            const response = await fetch(`${DRIVE_API}/seal-refresh-token`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+                body: JSON.stringify({ refresh_token: session.provider_refresh_token })
+            });
+            if (!response.ok) throw new Error(`Penyimpanan token Drive gagal (${response.status}).`);
+            const data = await response.json();
+            if (typeof data.sealed_token !== 'string' || !data.sealed_token) throw new Error('Respons token Drive tidak valid.');
+            if (generation === authGeneration) {
+                localStorage.setItem(SEALED_DRIVE_REFRESH_KEY, JSON.stringify({ email, sealedToken: data.sealed_token }));
+            }
+        })();
+        sealTasks.set(email, task);
+        task.catch(error => console.warn('Refresh token Google Drive belum dapat disimpan:', error))
+            .finally(() => { if (sealTasks.get(email) === task) sealTasks.delete(email); });
+    }
+
+    function refreshDriveAccessToken(email) {
+        const normalizedEmail = String(email || '').trim().toLowerCase();
+        if (!normalizedEmail || !supabaseClient) return Promise.resolve(null);
+        if (refreshTasks.has(normalizedEmail)) return refreshTasks.get(normalizedEmail);
+        const generation = authGeneration;
+        const task = (async () => {
+            const pendingSeal = sealTasks.get(normalizedEmail);
+            if (pendingSeal) await pendingSeal;
+            let stored;
+            try {
+                stored = JSON.parse(localStorage.getItem(SEALED_DRIVE_REFRESH_KEY) || 'null');
+            } catch (error) {
+                console.warn('Refresh token Google Drive tersimpan tidak valid:', error);
+                localStorage.removeItem(SEALED_DRIVE_REFRESH_KEY);
+                return null;
+            }
+            if (!stored?.sealedToken || stored.email !== normalizedEmail) return null;
+            const { data, error } = await supabaseClient.auth.getSession();
+            if (error) throw error;
+            const session = data.session;
+            if (!session?.access_token || String(session.user?.email || '').trim().toLowerCase() !== normalizedEmail) return null;
+            const response = await fetch(`${DRIVE_API}/refresh-token`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+                body: JSON.stringify({ sealed_token: stored.sealedToken })
+            });
+            const result = await response.json();
+            if (response.status === 401 && result.needs_reconnect === true) {
+                if (generation === authGeneration && localStorage.getItem(SEALED_DRIVE_REFRESH_KEY) === JSON.stringify(stored)) {
+                    localStorage.removeItem(SEALED_DRIVE_REFRESH_KEY);
+                }
+                return null;
+            }
+            if (!response.ok) throw new Error(`Pembaruan token Drive gagal (${response.status}).`);
+            if (typeof result.access_token !== 'string' || !result.access_token) throw new Error('Respons token Drive tidak valid.');
+            if (generation !== authGeneration) return null;
+            localStorage.setItem(DRIVE_TOKEN_KEY, JSON.stringify({
+                token: result.access_token,
+                email: normalizedEmail,
+                expiresAt: Date.now() + Math.max(60, (Number(result.expires_in) || 3600) - 300) * 1000
+            }));
+            return result.access_token;
+        })();
+        refreshTasks.set(normalizedEmail, task);
+        task.then(
+            () => { if (refreshTasks.get(normalizedEmail) === task) refreshTasks.delete(normalizedEmail); },
+            () => { if (refreshTasks.get(normalizedEmail) === task) refreshTasks.delete(normalizedEmail); }
+        );
+        return task;
     }
 
     function waitForOAuthSession(client, timeoutMs = 2000) {
@@ -107,7 +204,7 @@
         return data;
     }
 
-    async function resolveGoogleUser(client, session) {
+    async function resolveGoogleUser(client, session, shouldSave = () => true) {
         if (!session || !session.user || !session.user.email) return null;
 
         const email = String(session.user.email).trim().toLowerCase();
@@ -165,11 +262,12 @@
             whatsapp: dbUser.whatsapp || '',
             avatar_url: avatarUrl
         };
-        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
+        if (shouldSave()) localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(currentUser));
         return currentUser;
     }
 
     async function getCurrentUser(client) {
+        supabaseClient = client;
         const { searchParams, hashParams } = getOAuthParams();
         const callbackErrorCode = searchParams.get('error_code') || hashParams.get('error_code') ||
             searchParams.get('error') || hashParams.get('error');
@@ -207,20 +305,47 @@
             }
         }
 
+        trackSession(session);
+        const generation = authGeneration;
         saveDriveAccessToken(session);
+        sealDriveRefreshToken(session);
         cleanOAuthUrl();
-        if (!session) localStorage.removeItem(CURRENT_USER_KEY);
+        if (!session) {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            return null;
+        }
+        if (!code && !hasAccessTokenHash && !searchParams.has('access_token')) {
+            try {
+                const cached = JSON.parse(localStorage.getItem(CURRENT_USER_KEY) || 'null');
+                const email = String(session.user?.email || '').trim().toLowerCase();
+                if (email && String(cached?.email || '').trim().toLowerCase() === email &&
+                    (!cached.auth_id || cached.auth_id === session.user.id)) {
+                    resolveGoogleUser(client, session, () => generation === authGeneration &&
+                        localStorage.getItem(CURRENT_USER_KEY) === JSON.stringify(cached))
+                        .catch(syncError => console.warn('Profil Google belum dapat disinkronkan:', syncError));
+                    return cached;
+                }
+            } catch (cacheError) {
+                console.warn('Cache akun Google tidak valid:', cacheError);
+            }
+        }
         return resolveGoogleUser(client, session);
     }
 
     function watch(client, onChange) {
+        supabaseClient = client;
         const { data } = client.auth.onAuthStateChange((event, session) => {
-            if (event === 'INITIAL_SESSION') return;
+            if (session || event === 'SIGNED_OUT' || event === 'INITIAL_SESSION') trackSession(session);
+            const generation = authGeneration;
             window.setTimeout(async () => {
                 try {
+                    if (generation !== authGeneration) return;
                     if (session) {
                         saveDriveAccessToken(session);
-                        await onChange(await resolveGoogleUser(client, session));
+                        sealDriveRefreshToken(session);
+                        if (event === 'INITIAL_SESSION') return;
+                        const user = await resolveGoogleUser(client, session, () => generation === authGeneration);
+                        if (generation === authGeneration) await onChange(user);
                     } else if (event === 'SIGNED_OUT') {
                         await onChange(null);
                     }
@@ -245,9 +370,11 @@
             options: {
                 redirectTo: redirectUrl.toString(),
                 scopes: 'https://www.googleapis.com/auth/drive.appdata',
-                queryParams: isReconnect
-                    ? { login_hint: options.loginHint }
-                    : { prompt: 'select_account' }
+                queryParams: {
+                    access_type: 'offline',
+                    prompt: isReconnect ? 'consent' : 'select_account consent',
+                    ...(isReconnect ? { login_hint: options.loginHint } : {})
+                }
             }
         });
         if (error) throw error;
@@ -258,12 +385,17 @@
     }
 
     async function signOut(client) {
+        authGeneration++;
+        activeAuthId = null;
+        sealTasks.clear();
+        refreshTasks.clear();
         let error;
         try {
             const result = await client.auth.signOut({ scope: 'local' });
             error = result.error;
         } finally {
             localStorage.removeItem(CURRENT_USER_KEY);
+            localStorage.removeItem(SEALED_DRIVE_REFRESH_KEY);
             clearDriveAccessToken();
             Object.keys(localStorage).forEach(key => {
                 if (key.startsWith('nuqthah_access_') || key.startsWith('nuqthah_resume_')) {
@@ -286,6 +418,7 @@
         signIn,
         signOut,
         getDriveAccessToken,
+        refreshDriveAccessToken,
         clearDriveAccessToken,
         reconnectDrive
     };

@@ -8,9 +8,13 @@
     const pendingPushes = new Map();
     const activeSyncs = new Map();
     const queuedPushes = new Set();
+    const dataAdapters = new Map();
     let status = 'idle';
+    let autoSyncEmail = '';
+    let autoSyncTimer = null;
 
-    function setStatus(nextStatus) {
+    function setStatus(nextStatus, email = '') {
+        if (email && autoSyncEmail && normalizeEmail(email) !== autoSyncEmail) return;
         status = nextStatus;
         STATUS_LISTENERS.forEach(callback => {
             try {
@@ -23,6 +27,21 @@
 
     function normalizeEmail(email) {
         return String(email || '').trim().toLowerCase();
+    }
+
+    function userStorageKey(email, key) {
+        const normalized = normalizeEmail(email);
+        return normalized ? `nuqthah_user_${encodeURIComponent(normalized)}::${key}` : key;
+    }
+
+    // Adapters own their local read/merge/write logic; call schedulePush after local changes.
+    function registerDataAdapter(name, adapter) {
+        if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(name) || dataAdapters.has(name) ||
+            !adapter || typeof adapter.read !== 'function' ||
+            typeof adapter.merge !== 'function' || typeof adapter.write !== 'function') {
+            throw new Error('Adapter sinkronisasi Drive tidak valid atau sudah terdaftar.');
+        }
+        dataAdapters.set(name, adapter);
     }
 
     function localKey(email, type) {
@@ -50,38 +69,44 @@
             sessionStart: {},
             wrong: {},
             history: [],
-            deletedProgress: readJson(localKey(email, 'deleted_progress'), {}),
-            progressUpdatedAt: readJson(localKey(email, 'sync_updated'), {}),
+            deletedProgress: readStrictJson(localKey(email, 'deleted_progress'), {}),
+            progressUpdatedAt: readStrictJson(localKey(email, 'sync_updated'), {}),
+            extensions: {},
             updatedAt: localStorage.getItem(localKey(email, 'sync_updated_at')) || ''
         };
+        dataAdapters.forEach((adapter, name) => { data.extensions[name] = adapter.read(email); });
         const normalizedEmail = normalizeEmail(email);
 
-        Object.keys(localStorage).forEach(key => {
+        const userPrefix = userStorageKey(email, '');
+        Object.keys(localStorage).forEach(storedKey => {
+            const key = storedKey.startsWith(userPrefix) ? storedKey.slice(userPrefix.length) : '';
             if (key.startsWith(PROGRESS_PREFIX)) {
                 const progressId = key.slice(PROGRESS_PREFIX.length);
-                const progress = readJson(key, null);
+                const progress = readStrictJson(storedKey, null);
                 if (progress && typeof progress === 'object' && !Array.isArray(progress)) {
                     data.progress[progressId] = progress;
-                }
+                } else throw new Error('Progres kuis lokal tidak valid.');
             } else if (key.startsWith(SESSION_START_PREFIX)) {
                 const progressId = key.slice(SESSION_START_PREFIX.length);
-                data.sessionStart[progressId] = localStorage.getItem(key);
+                data.sessionStart[progressId] = localStorage.getItem(storedKey);
             } else if (key.startsWith(WRONG_PREFIX)) {
                 const progressId = key.slice(WRONG_PREFIX.length);
-                const questions = readJson(key, []);
+                const questions = readStrictJson(storedKey, []);
                 if (Array.isArray(questions)) data.wrong[progressId] = questions;
-            } else if (key.startsWith(HISTORY_PREFIX) &&
-                normalizeEmail(key.slice(HISTORY_PREFIX.length)) === normalizedEmail) {
-                const records = readJson(key, []);
+                else throw new Error('Daftar soal salah lokal tidak valid.');
+            } else if (storedKey.startsWith(HISTORY_PREFIX) &&
+                normalizeEmail(storedKey.slice(HISTORY_PREFIX.length)) === normalizedEmail) {
+                const records = readStrictJson(storedKey, []);
                 if (Array.isArray(records)) data.history.push(...records);
+                else throw new Error('Riwayat kuis lokal tidak valid.');
             }
         });
 
         if (!data.deletedProgress || typeof data.deletedProgress !== 'object' || Array.isArray(data.deletedProgress)) {
-            data.deletedProgress = {};
+            throw new Error('Data reset kuis lokal tidak valid.');
         }
         if (!data.progressUpdatedAt || typeof data.progressUpdatedAt !== 'object' || Array.isArray(data.progressUpdatedAt)) {
-            data.progressUpdatedAt = {};
+            throw new Error('Tanggal progres kuis lokal tidak valid.');
         }
         return data;
     }
@@ -115,10 +140,18 @@
     function chooseLocalProgress(localData, driveData, progressId) {
         const localProgress = localData.progress[progressId];
         const driveProgress = driveData.progress[progressId];
+        const chooseByContent = () => {
+            const payload = data => ({
+                progress: data.progress[progressId] || null,
+                sessionStart: data.sessionStart[progressId] ?? null,
+                wrong: data.wrong[progressId] ?? null
+            });
+            return stableStringify(payload(localData)) >= stableStringify(payload(driveData)) ? 'local' : 'drive';
+        };
         if (!localProgress && !driveProgress) {
-            return progressUpdatedAt(localData, progressId) >= progressUpdatedAt(driveData, progressId)
-                ? 'local'
-                : 'drive';
+            const localTime = progressUpdatedAt(localData, progressId);
+            const driveTime = progressUpdatedAt(driveData, progressId);
+            return localTime === driveTime ? chooseByContent() : (localTime > driveTime ? 'local' : 'drive');
         }
         if (!localProgress) return 'drive';
         if (!driveProgress) return 'local';
@@ -133,7 +166,7 @@
                 return localQuality[index] > driveQuality[index] ? 'local' : 'drive';
             }
         }
-        return 'local';
+        return chooseByContent();
     }
 
     function mergeHistory(localHistory, driveHistory, deletedProgress) {
@@ -171,16 +204,24 @@
             history: [],
             deletedProgress: {},
             progressUpdatedAt: {},
+            extensions: {},
             updatedAt: ''
         };
         const local = { ...defaults, ...(localData || {}) };
         const drive = { ...defaults, ...(driveData || {}) };
         ['progress', 'sessionStart', 'wrong', 'deletedProgress', 'progressUpdatedAt'].forEach(key => {
-            if (!local[key] || typeof local[key] !== 'object' || Array.isArray(local[key])) local[key] = {};
-            if (!drive[key] || typeof drive[key] !== 'object' || Array.isArray(drive[key])) drive[key] = {};
+            if (!local[key] || typeof local[key] !== 'object' || Array.isArray(local[key]) ||
+                !drive[key] || typeof drive[key] !== 'object' || Array.isArray(drive[key])) {
+                throw new Error(`Data sinkronisasi ${key} tidak valid.`);
+            }
         });
-        if (!Array.isArray(local.history)) local.history = [];
-        if (!Array.isArray(drive.history)) drive.history = [];
+        if (!Array.isArray(local.history) || !Array.isArray(drive.history)) {
+            throw new Error('Riwayat kuis Drive tidak valid.');
+        }
+        if (!local.extensions || typeof local.extensions !== 'object' || Array.isArray(local.extensions) ||
+            !drive.extensions || typeof drive.extensions !== 'object' || Array.isArray(drive.extensions)) {
+            throw new Error('Data tambahan Drive tidak valid.');
+        }
         const merged = {
             progress: {},
             sessionStart: {},
@@ -188,8 +229,17 @@
             history: [],
             deletedProgress: {},
             progressUpdatedAt: {},
+            extensions: {},
             updatedAt: local.updatedAt || drive.updatedAt || ''
         };
+        const driveExtensions = drive.extensions && typeof drive.extensions === 'object' && !Array.isArray(drive.extensions)
+            ? drive.extensions : {};
+        const localExtensions = local.extensions && typeof local.extensions === 'object' && !Array.isArray(local.extensions)
+            ? local.extensions : {};
+        merged.extensions = { ...driveExtensions };
+        dataAdapters.forEach((adapter, name) => {
+            merged.extensions[name] = adapter.merge(localExtensions[name], driveExtensions[name]);
+        });
 
         const progressIds = new Set([
             ...Object.keys(local.progress || {}),
@@ -265,39 +315,38 @@
         const currentSessionIds = new Set(Object.keys(data.sessionStart || {}));
         const currentWrongIds = new Set(Object.keys(data.wrong || {}));
 
-        Object.keys(localStorage).forEach(key => {
+        const userPrefix = userStorageKey(email, '');
+        Object.keys(localStorage).forEach(storedKey => {
+            const key = storedKey.startsWith(userPrefix) ? storedKey.slice(userPrefix.length) : '';
             if (key.startsWith(PROGRESS_PREFIX) && !currentProgressIds.has(key.slice(PROGRESS_PREFIX.length))) {
-                localStorage.removeItem(key);
+                localStorage.removeItem(storedKey);
             } else if (key.startsWith(SESSION_START_PREFIX) &&
                 !currentSessionIds.has(key.slice(SESSION_START_PREFIX.length))) {
-                localStorage.removeItem(key);
+                localStorage.removeItem(storedKey);
             } else if (key.startsWith(WRONG_PREFIX) &&
                 !currentWrongIds.has(key.slice(WRONG_PREFIX.length))) {
-                localStorage.removeItem(key);
-            } else if (key.startsWith(HISTORY_PREFIX) &&
-                normalizeEmail(key.slice(HISTORY_PREFIX.length)) === normalizedEmail &&
-                key !== `${HISTORY_PREFIX}${normalizedEmail}`) {
-                localStorage.removeItem(key);
+                localStorage.removeItem(storedKey);
+            } else if (storedKey.startsWith(HISTORY_PREFIX) &&
+                normalizeEmail(storedKey.slice(HISTORY_PREFIX.length)) === normalizedEmail &&
+                storedKey !== `${HISTORY_PREFIX}${normalizedEmail}`) {
+                localStorage.removeItem(storedKey);
             }
         });
 
         Object.entries(data.progress || {}).forEach(([progressId, progress]) => {
-            localStorage.setItem(`${PROGRESS_PREFIX}${progressId}`, JSON.stringify(progress));
+            localStorage.setItem(userStorageKey(email, `${PROGRESS_PREFIX}${progressId}`), JSON.stringify(progress));
         });
         Object.entries(data.sessionStart || {}).forEach(([progressId, value]) => {
-            localStorage.setItem(`${SESSION_START_PREFIX}${progressId}`, String(value));
+            localStorage.setItem(userStorageKey(email, `${SESSION_START_PREFIX}${progressId}`), String(value));
         });
         Object.entries(data.wrong || {}).forEach(([progressId, questions]) => {
-            localStorage.setItem(`${WRONG_PREFIX}${progressId}`, JSON.stringify(questions));
+            localStorage.setItem(userStorageKey(email, `${WRONG_PREFIX}${progressId}`), JSON.stringify(questions));
         });
         localStorage.setItem(`${HISTORY_PREFIX}${normalizedEmail}`, JSON.stringify(data.history || []));
         localStorage.setItem(localKey(email, 'deleted_progress'), JSON.stringify(data.deletedProgress || {}));
         localStorage.setItem(localKey(email, 'sync_updated'), JSON.stringify(data.progressUpdatedAt || {}));
         if (data.updatedAt) localStorage.setItem(localKey(email, 'sync_updated_at'), data.updatedAt);
-    }
-
-    function driveFileCacheKey(email) {
-        return `nuqthah_quiz_drive_file_${normalizeEmail(email)}`;
+        dataAdapters.forEach((adapter, name) => adapter.write(email, data.extensions[name]));
     }
 
     async function parseError(response) {
@@ -314,68 +363,94 @@
     }
 
     async function requestDrive(url, options, email) {
-        const token = window.NuqthahGoogleAuth.getDriveAccessToken(email);
+        let token = window.NuqthahGoogleAuth.getDriveAccessToken(email);
+        if (!token) token = await window.NuqthahGoogleAuth.refreshDriveAccessToken(email);
         if (!token) {
-            setStatus('needs_reconnect');
+            setStatus('needs_reconnect', email);
             return null;
         }
-        const response = await fetch(url, {
+        const send = accessToken => fetch(url, {
             ...options,
             headers: {
                 ...(options?.headers || {}),
-                Authorization: `Bearer ${token}`
+                Authorization: `Bearer ${accessToken}`
             }
         });
+        let response = await send(token);
         if (response.status === 401 || response.status === 403) {
-            window.NuqthahGoogleAuth.clearDriveAccessToken();
-            setStatus('needs_reconnect');
-            return null;
+            const currentToken = window.NuqthahGoogleAuth.getDriveAccessToken(email);
+            if (currentToken === token) {
+                window.NuqthahGoogleAuth.clearDriveAccessToken();
+            }
+            token = currentToken && currentToken !== token
+                ? currentToken
+                : await window.NuqthahGoogleAuth.refreshDriveAccessToken(email);
+            if (!token) {
+                setStatus('needs_reconnect', email);
+                return null;
+            }
+            response = await send(token);
         }
         if (!response.ok) throw await parseError(response);
         return response;
     }
 
     async function findDriveFile(email) {
-        const cacheKey = driveFileCacheKey(email);
-        const cachedId = sessionStorage.getItem(cacheKey);
-        if (cachedId) {
+        const files = [];
+        let pageToken = '';
+        do {
+            const params = new URLSearchParams({
+                spaces: 'appDataFolder',
+                q: `name='${FILE_NAME}' and trashed=false`,
+                fields: 'nextPageToken,files(id,createdTime)',
+                orderBy: 'createdTime',
+                pageSize: '100'
+            });
+            if (pageToken) params.set('pageToken', pageToken);
+            const response = await requestDrive(
+                `https://www.googleapis.com/drive/v3/files?${params.toString()}`,
+                { method: 'GET' },
+                email
+            );
+            if (!response) return null;
+            const listing = await response.json();
+            if ((listing.files != null && !Array.isArray(listing.files)) ||
+                (listing.files || []).some(file => !file || typeof file.id !== 'string' || !file.id)) {
+                throw new Error('Daftar file Google Drive tidak valid.');
+            }
+            files.push(...(listing.files || []));
+            pageToken = listing.nextPageToken || '';
+        } while (pageToken);
+
+        let canonicalId = null;
+        let canonicalData = null;
+        let mergedData = null;
+        for (const file of files) {
+            let response;
             try {
-                const cachedResponse = await requestDrive(
-                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(cachedId)}?alt=media`,
+                response = await requestDrive(
+                    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`,
                     { method: 'GET' },
                     email
                 );
-                if (cachedResponse) return { id: cachedId, data: await cachedResponse.json() };
-                if (status === 'needs_reconnect') return null;
             } catch (error) {
-                if (error.status !== 404) throw error;
+                if (error.status === 404) continue;
+                throw error;
             }
-            sessionStorage.removeItem(cacheKey);
+            if (!response) return null;
+            const data = await response.json();
+            if (!data || typeof data !== 'object' || Array.isArray(data)) {
+                throw new Error('Data Google Drive tidak valid.');
+            }
+            if (!canonicalId) {
+                canonicalId = file.id;
+                canonicalData = data;
+                mergedData = data;
+            } else {
+                mergedData = mergeData(mergedData, data);
+            }
         }
-
-        const params = new URLSearchParams({
-            spaces: 'appDataFolder',
-            q: `name='${FILE_NAME}' and trashed=false`,
-            fields: 'files(id,modifiedTime)',
-            pageSize: '1'
-        });
-        const listResponse = await requestDrive(
-            `https://www.googleapis.com/drive/v3/files?${params.toString()}`,
-            { method: 'GET' },
-            email
-        );
-        if (!listResponse) return null;
-        const listing = await listResponse.json();
-        const fileId = listing.files?.[0]?.id;
-        if (!fileId) return { id: null, data: null };
-        sessionStorage.setItem(cacheKey, fileId);
-        const contentResponse = await requestDrive(
-            `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
-            { method: 'GET' },
-            email
-        );
-        if (!contentResponse) return null;
-        return { id: fileId, data: await contentResponse.json() };
+        return { id: canonicalId, data: mergedData, canonicalData };
     }
 
     async function writeDriveFile(email, fileId, data) {
@@ -422,23 +497,26 @@
         if (!response) return false;
         const result = await response.json();
         if (!result.id) throw new Error('Google Drive tidak mengembalikan ID file kuis.');
-        sessionStorage.setItem(driveFileCacheKey(email), result.id);
         return true;
     }
 
     async function performSync(email, forcePush) {
         const normalizedEmail = normalizeEmail(email);
         if (!normalizedEmail) return { status: 'guest' };
-        if (!window.NuqthahGoogleAuth.getDriveAccessToken(normalizedEmail)) {
-            setStatus('needs_reconnect');
-            return { status: 'needs_reconnect' };
-        }
-
-        setStatus('syncing');
+        setStatus('syncing', normalizedEmail);
         try {
-            const localData = readLocalData(normalizedEmail);
+            if (!window.NuqthahGoogleAuth.getDriveAccessToken(normalizedEmail) &&
+                !await window.NuqthahGoogleAuth.refreshDriveAccessToken(normalizedEmail)) {
+                setStatus('needs_reconnect', normalizedEmail);
+                return { status: 'needs_reconnect' };
+            }
             const file = await findDriveFile(normalizedEmail);
             if (!file && status === 'needs_reconnect') return { status };
+            if (!file) throw new Error('Data Google Drive belum dapat dimuat.');
+            if (file.id && (!file.data || typeof file.data !== 'object' || Array.isArray(file.data))) {
+                throw new Error('Data Google Drive tidak valid.');
+            }
+            const localData = readLocalData(normalizedEmail);
             const driveData = file?.data && typeof file.data === 'object' ? file.data : {
                 progress: {},
                 sessionStart: {},
@@ -450,18 +528,22 @@
             };
             const merged = mergeData(localData, driveData);
             const changed = !file?.id ||
-                stableStringify(merged) !== stableStringify(driveData);
+                stableStringify(merged) !== stableStringify(file.canonicalData || driveData);
             if (changed || forcePush) {
                 merged.updatedAt = new Date().toISOString();
                 const written = await writeDriveFile(normalizedEmail, file?.id || null, merged);
                 if (!written) return { status };
             }
-            persistLocalData(normalizedEmail, merged);
-            setStatus('synced');
+            const latestLocal = readLocalData(normalizedEmail);
+            const finalData = mergeData(latestLocal, merged);
+            if (stableStringify(finalData) !== stableStringify(merged)) queuedPushes.add(normalizedEmail);
+            persistLocalData(normalizedEmail, finalData);
+            setStatus('synced', normalizedEmail);
+            window.dispatchEvent(new CustomEvent('nuqthah:drive-synced', { detail: { email: normalizedEmail } }));
             return { status: 'synced' };
         } catch (error) {
             console.error('Gagal menyinkronkan data kuis ke Google Drive:', error);
-            setStatus('error');
+            setStatus('error', normalizedEmail);
             return { status: 'error', error };
         }
     }
@@ -494,7 +576,7 @@
     function touchProgress(email, progressId) {
         if (!progressId) return;
         const updatedAt = new Date().toISOString();
-        const progressKey = `${PROGRESS_PREFIX}${progressId}`;
+        const progressKey = userStorageKey(email, `${PROGRESS_PREFIX}${progressId}`);
         const progress = readJson(progressKey, null);
         if (progress && typeof progress === 'object' && !Array.isArray(progress)) {
             progress.updatedAt = updatedAt;
@@ -510,6 +592,7 @@
         const normalizedEmail = normalizeEmail(email);
         if (!normalizedEmail) return;
         if (progressId) touchProgress(normalizedEmail, progressId);
+        setStatus('syncing', normalizedEmail);
         if (pendingPushes.has(normalizedEmail)) clearTimeout(pendingPushes.get(normalizedEmail));
         pendingPushes.set(normalizedEmail, window.setTimeout(() => {
             pendingPushes.delete(normalizedEmail);
@@ -568,7 +651,160 @@
         return () => STATUS_LISTENERS.delete(callback);
     }
 
+    function refreshAutomatically() {
+        if (autoSyncEmail && document.visibilityState !== 'hidden' && navigator.onLine !== false) {
+            sync(autoSyncEmail, false);
+        }
+    }
+
+    function markOffline() {
+        if (autoSyncEmail) setStatus('error', autoSyncEmail);
+    }
+
+    function stopAutoSync() {
+        autoSyncEmail = '';
+        if (autoSyncTimer) clearInterval(autoSyncTimer);
+        autoSyncTimer = null;
+        window.removeEventListener('focus', refreshAutomatically);
+        window.removeEventListener('online', refreshAutomatically);
+        window.removeEventListener('offline', markOffline);
+        window.removeEventListener('pageshow', refreshAutomatically);
+        document.removeEventListener('visibilitychange', refreshAutomatically);
+        setStatus('idle');
+    }
+
+    function startAutoSync(email) {
+        const normalized = normalizeEmail(email);
+        if (!normalized || normalized === autoSyncEmail) return;
+        stopAutoSync();
+        autoSyncEmail = normalized;
+        window.addEventListener('focus', refreshAutomatically);
+        window.addEventListener('online', refreshAutomatically);
+        window.addEventListener('offline', markOffline);
+        window.addEventListener('pageshow', refreshAutomatically);
+        document.addEventListener('visibilitychange', refreshAutomatically);
+        autoSyncTimer = window.setInterval(refreshAutomatically, 30000);
+    }
+
+    function readStrictJson(key, fallback) {
+        const raw = localStorage.getItem(key);
+        return raw === null ? fallback : JSON.parse(raw);
+    }
+
+    function mergeRecentMaterials(local, remote) {
+        const byCourse = new Map();
+        [local, remote].forEach(records => {
+            if (records == null) return;
+            if (!Array.isArray(records)) throw new Error('Riwayat materi Drive tidak valid.');
+            records.forEach(item => {
+                if (!item || typeof item.courseId !== 'string' || !item.courseId || !timestamp(item.openedAt)) {
+                    throw new Error('Riwayat materi Drive tidak valid.');
+                }
+                const previous = byCourse.get(item.courseId);
+                if (!previous || timestamp(item.openedAt) > timestamp(previous.openedAt)) {
+                    byCourse.set(item.courseId, { courseId: item.courseId, openedAt: item.openedAt });
+                }
+            });
+        });
+        return [...byCourse.values()].sort((a, b) => timestamp(b.openedAt) - timestamp(a.openedAt)).slice(0, 50);
+    }
+
+    function videoStateKey(email) {
+        return `nuqthah_video_sync_${normalizeEmail(email)}`;
+    }
+
+    function mergeVideoState(local, remote) {
+        const result = { positions: {}, completed: {} };
+        [local, remote].forEach(state => {
+            if (state == null) return;
+            if (typeof state !== 'object' || Array.isArray(state)) throw new Error('Progres video Drive tidak valid.');
+            for (const [section, prefix] of [['positions', 'nuqthah_resume_'], ['completed', 'nuqthah_completed_modules_']]) {
+                const entries = state[section] || {};
+                if (typeof entries !== 'object' || Array.isArray(entries)) throw new Error('Progres video Drive tidak valid.');
+                Object.entries(entries).forEach(([key, value]) => {
+                    if (!key.startsWith(prefix) || !value || typeof value !== 'object' || Array.isArray(value)) {
+                        throw new Error('Progres video Drive tidak valid.');
+                    }
+                    const records = section === 'positions' ? { position: value } : value;
+                    if (section === 'completed' && !result.completed[key]) result.completed[key] = {};
+                    Object.entries(records).forEach(([id, record]) => {
+                        if (!record || !timestamp(record.updatedAt) ||
+                            (section === 'positions' && record.value !== null &&
+                                (!Number.isFinite(record.value) || record.value < 0)) ||
+                            (section === 'completed' && typeof record.value !== 'boolean')) {
+                            throw new Error('Progres video Drive tidak valid.');
+                        }
+                        const destination = section === 'positions' ? result.positions : result.completed[key];
+                        const destinationKey = section === 'positions' ? key : id;
+                        const previous = destination[destinationKey];
+                        if (!previous || timestamp(record.updatedAt) > timestamp(previous.updatedAt) ||
+                            (timestamp(record.updatedAt) === timestamp(previous.updatedAt) &&
+                                stableStringify(record.value) > stableStringify(previous.value))) {
+                            destination[destinationKey] = { value: record.value, updatedAt: record.updatedAt };
+                        }
+                    });
+                });
+            }
+        });
+        return result;
+    }
+
+    function recordVideoPosition(email, key, value) {
+        const normalized = normalizeEmail(email);
+        if (!key.startsWith('nuqthah_resume_') || (value !== null && (!Number.isFinite(value) || value < 0))) {
+            throw new Error('Posisi video tidak valid.');
+        }
+        const storageKey = userStorageKey(normalized, key);
+        if (value === null) localStorage.removeItem(storageKey);
+        else localStorage.setItem(storageKey, String(value));
+        if (!normalized) return;
+        const state = mergeVideoState(readStrictJson(videoStateKey(normalized), null), null);
+        state.positions[key] = { value, updatedAt: new Date().toISOString() };
+        localStorage.setItem(videoStateKey(normalized), JSON.stringify(state));
+    }
+
+    function recordVideoCompletion(email, key, moduleId, completed) {
+        const normalized = normalizeEmail(email);
+        if (!normalized) return;
+        if (!key.startsWith('nuqthah_completed_modules_') || !moduleId || typeof completed !== 'boolean') {
+            throw new Error('Status sesi video tidak valid.');
+        }
+        const state = mergeVideoState(readStrictJson(videoStateKey(normalized), null), null);
+        if (!state.completed[key]) state.completed[key] = {};
+        state.completed[key][moduleId] = { value: completed, updatedAt: new Date().toISOString() };
+        localStorage.setItem(videoStateKey(normalized), JSON.stringify(state));
+        schedulePush(normalized);
+    }
+
+    registerDataAdapter('recentMaterials', {
+        read: email => readStrictJson(`nuqthah_recent_materials_${normalizeEmail(email)}`, []),
+        merge: mergeRecentMaterials,
+        write: (email, value) => localStorage.setItem(`nuqthah_recent_materials_${normalizeEmail(email)}`, JSON.stringify(value))
+    });
+    registerDataAdapter('video', {
+        read: email => readStrictJson(videoStateKey(email), null),
+        merge: mergeVideoState,
+        write: (email, state) => {
+            localStorage.setItem(videoStateKey(email), JSON.stringify(state));
+            Object.entries(state.positions).forEach(([key, entry]) => {
+                const scopedKey = userStorageKey(email, key);
+                if (entry.value === null) localStorage.removeItem(scopedKey);
+                else localStorage.setItem(scopedKey, String(entry.value));
+            });
+            Object.entries(state.completed).forEach(([key, entries]) => {
+                const completed = Object.entries(entries).filter(([, entry]) => entry.value).map(([id]) => id);
+                localStorage.setItem(userStorageKey(email, key), JSON.stringify(completed));
+            });
+        }
+    });
+
     window.NuqthahQuizDriveSync = {
+        userStorageKey,
+        registerDataAdapter,
+        recordVideoPosition,
+        recordVideoCompletion,
+        startAutoSync,
+        stopAutoSync,
         syncFromDrive: email => sync(email, false),
         schedulePush,
         pushNow,
